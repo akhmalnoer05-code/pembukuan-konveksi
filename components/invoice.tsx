@@ -29,7 +29,7 @@ export function LembarInvoice({ d, logoUrl }: { d: DataInvoice; logoUrl?: string
         <div className="flex items-start gap-4">
           {logoUrl && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={logoUrl} alt={`Logo ${d.usaha.nama_usaha}`} className="size-16 rounded-md object-contain" />
+            <img src={logoUrl} alt={`Logo ${d.usaha.nama_usaha}`} className="h-14 w-auto max-w-44 object-contain" />
           )}
           <div>
             <p className="text-xl font-bold">{d.usaha.nama_usaha}</p>

@@ -60,7 +60,7 @@ export function FormUsaha({ u, logoUrl }: { u: Usaha; logoUrl: string | null }) 
         <div className="flex items-center gap-3">
           {logo.url ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={logo.url} alt="Logo usaha" className="size-16 rounded-md bg-ground object-contain ring-1 ring-line" />
+            <img src={logo.url} alt="Logo usaha" className="h-16 w-auto max-w-48 rounded-md bg-surface object-contain p-1 ring-1 ring-line" />
           ) : (
             <span className="flex size-16 items-center justify-center rounded-md bg-ground text-xs text-muted ring-1 ring-line">Belum ada</span>
           )}

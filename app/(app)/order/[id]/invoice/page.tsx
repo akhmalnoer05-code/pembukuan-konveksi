@@ -4,6 +4,7 @@ import { wajibPemilik } from '@/lib/auth'
 import { nomorWa, rupiah } from '@/lib/format'
 import { Judul } from '@/components/ui'
 import { LembarInvoice, type DataInvoice } from '@/components/invoice'
+import { urlLogo } from '@/lib/logo'
 import { AksiInvoice } from './aksi'
 
 export const metadata = { title: 'Invoice' }
@@ -20,7 +21,7 @@ export default async function HalamanInvoice({ params }: { params: Promise<{ id:
   const h = await headers()
   const origin = `${h.get('x-forwarded-proto') ?? 'https'}://${h.get('x-forwarded-host') ?? h.get('host')}`
   const link = `${origin}/i/${inv.token}`
-  const logoUrl = d.usaha.logo_path ? supabase.storage.from('logo').getPublicUrl(d.usaha.logo_path).data.publicUrl : null
+  const logoUrl = urlLogo(supabase, d.usaha.logo_path)
 
   const sisa = Math.max(0, Number(d.order.sisa))
   const pesan = [

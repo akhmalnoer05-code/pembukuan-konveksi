@@ -1,4 +1,5 @@
 import { sesi } from '@/lib/auth'
+import { urlLogo } from '@/lib/logo'
 import { Bagian, Judul } from '@/components/ui'
 import { BarisPengguna, FormPassword, FormTambahPengguna, FormUsaha } from './form'
 
@@ -10,7 +11,7 @@ export default async function Pengaturan() {
     supabase.from('pengaturan').select('*').eq('id', 1).maybeSingle(),
     pemilik ? supabase.from('profiles').select('id, nama, email, peran, aktif').order('created_at') : Promise.resolve({ data: [] }),
   ])
-  const logoUrl = usaha?.logo_path ? supabase.storage.from('logo').getPublicUrl(usaha.logo_path).data.publicUrl : null
+  const logoUrl = urlLogo(supabase, usaha?.logo_path)
 
   return (
     <>
