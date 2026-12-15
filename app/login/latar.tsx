@@ -2,35 +2,35 @@
 
 import { useEffect, useRef, useState } from 'react'
 
-/** Latar halaman masuk: Selandia Baru, Melbourne, Tokyo, Seoul (video gratis dari Pexels, 1080p). */
+/** Latar halaman masuk: Selandia Baru, Melbourne, Paris, Venesia (video gratis dari Pexels, 4K). */
 const ADEGAN = [
   {
-    video: 'https://videos.pexels.com/video-files/30333848/13003035_1920_1080_25fps.mp4',
-    poster: 'https://images.pexels.com/videos/30333848/glenorchy-mountains-new-zealand-30333848.jpeg?auto=compress&w=1600',
+    video: 'https://videos.pexels.com/video-files/30333848/13003037_3840_2160_25fps.mp4',
+    poster: 'https://images.pexels.com/videos/30333848/glenorchy-mountains-new-zealand-30333848.jpeg?auto=compress&w=2560',
     tempat: 'Glenorchy, Selandia Baru',
     kredit: 'Sebastian Wright',
     halaman: 'https://www.pexels.com/video/tranquil-glenorchy-lakeside-view-30333848/',
   },
   {
-    video: 'https://videos.pexels.com/video-files/38387845/16301443_1920_1080_30fps.mp4',
-    poster: 'https://images.pexels.com/videos/38387845/pexels-photo-38387845.jpeg?auto=compress&w=1600',
+    video: 'https://videos.pexels.com/video-files/38387845/16301445_3840_2160_30fps.mp4',
+    poster: 'https://images.pexels.com/videos/38387845/pexels-photo-38387845.jpeg?auto=compress&w=2560',
     tempat: 'Flinders Street, Melbourne',
     kredit: 'Joolsmagools',
     halaman: 'https://www.pexels.com/video/flinders-street-station-with-trams-melbourne-38387845/',
   },
   {
-    video: 'https://videos.pexels.com/video-files/14952031/14952031-hd_1920_1080_60fps.mp4',
-    poster: 'https://images.pexels.com/videos/14952031/pexels-photo-14952031.jpeg?auto=compress&w=1600',
-    tempat: 'Shibuya, Tokyo',
-    kredit: 'Cheng',
-    halaman: 'https://www.pexels.com/video/a-group-of-people-walking-at-shibuya-crossing-at-night-14952031/',
+    video: 'https://videos.pexels.com/video-files/13315638/13315638-uhd_3840_2160_25fps.mp4',
+    poster: 'https://images.pexels.com/videos/13315638/boat-eiffel-france-paris-13315638.jpeg?auto=compress&w=2560',
+    tempat: 'Sungai Seine, Paris',
+    kredit: 'Yago Trillo',
+    halaman: 'https://www.pexels.com/video/eiffel-tower-and-marina-on-river-in-paris-13315638/',
   },
   {
-    video: 'https://videos.pexels.com/video-files/40425242/17273403_1920_1080_30fps.mp4',
-    poster: 'https://images.pexels.com/videos/40425242/pexels-photo-40425242.jpeg?auto=compress&w=1600',
-    tempat: 'Myeongdong, Seoul',
-    kredit: 'FREE VIDEO HAPPY',
-    halaman: 'https://www.pexels.com/video/bustling-street-market-in-seoul-south-korea-40425242/',
+    video: 'https://videos.pexels.com/video-files/9429417/9429417-uhd_3840_2160_30fps.mp4',
+    poster: 'https://images.pexels.com/videos/9429417/pexels-photo-9429417.jpeg?auto=compress&w=2560',
+    tempat: 'Grand Canal, Venesia',
+    kredit: 'Kmeel.com Videos',
+    halaman: 'https://www.pexels.com/video/view-of-venice-grand-canal-9429417/',
   },
 ] as const
 
