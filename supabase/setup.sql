@@ -749,3 +749,8 @@ revoke execute on function public.simpan_order(jsonb) from public, anon;
 revoke execute on function public.simpan_pembelian(jsonb) from public, anon;
 
 alter function public.sentuh_updated_at() set search_path = public;
+
+-- ---------- 0006_satuan_rol.sql ----------
+-- Kain boleh dicatat per rol bila beratnya tidak diketahui.
+alter table public.material_lots drop constraint if exists material_lots_satuan_check;
+alter table public.material_lots add constraint material_lots_satuan_check check (satuan in ('kg', 'pcs', 'meter', 'rol'));

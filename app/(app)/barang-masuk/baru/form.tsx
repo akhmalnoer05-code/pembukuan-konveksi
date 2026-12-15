@@ -91,7 +91,7 @@ export function FormBarangMasuk({ suppliers, daftarBahan }: { suppliers: { id: s
 
       <section className="panel p-4 sm:p-5">
         <h2 className="text-lg font-semibold">Isi nota</h2>
-        <p className="mb-4 text-sm text-muted">Satu baris untuk satu rol kain. Isi berat dan harga sesuai rol itu, karena tiap rol bisa berbeda.</p>
+        <p className="mb-4 text-sm text-muted">Satu baris untuk satu rol kain. Isi berat dan harga sesuai rol itu, karena tiap rol bisa berbeda. Kalau berat belum ditimbang, pilih satuan rol.</p>
         <ul className="flex flex-col gap-3">
           {baris.map((b, i) => {
             const qty = parseDesimal(b.jumlah)
@@ -125,6 +125,7 @@ export function FormBarangMasuk({ suppliers, daftarBahan }: { suppliers: { id: s
                       <Input id={`q-${b.key}`} inputMode="decimal" required placeholder="mis. 24,5" value={b.jumlah} onChange={(e) => ubah(i, { jumlah: e.target.value })} className="angka text-right" />
                       <Select aria-label="Satuan" value={b.satuan} onChange={(e) => ubah(i, { satuan: e.target.value })} className="w-24 shrink-0">
                         <option value="kg">kg</option>
+                        <option value="rol">rol</option>
                         <option value="pcs">pcs</option>
                         <option value="meter">meter</option>
                       </Select>
