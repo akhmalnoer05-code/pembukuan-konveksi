@@ -23,8 +23,8 @@ export default async function HalamanMasuk({ searchParams }: { searchParams: Pro
             </p>
           )}
           <FormMasuk lanjut={sp.lanjut} />
+          <p className="mt-4 text-center text-xs text-muted">Belum punya akun? Minta pemilik usaha membuatkannya.</p>
         </div>
-        <p className="mt-4 text-center text-xs text-white/90 [text-shadow:0_1px_2px_rgb(0_0_0/0.5)]">Belum punya akun? Minta pemilik usaha membuatkannya.</p>
       </div>
     </main>
   )
