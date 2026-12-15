@@ -1,0 +1,188 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/public-sans';
+
+/*
+  Pembukuan Konveksi — sistem visual
+  Dunia: ruang potong konveksi. Kain indigo, label ukuran berjahit, nota kertas.
+  Strategi warna: Restrained. Netral sejuk + satu aksen indigo.
+  Hijau = uang masuk, merah bata = uang keluar, kuning tua = perlu perhatian.
+*/
+@theme {
+  --font-sans: 'Public Sans Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink: #161a2b;
+  --color-muted: #555c71;
+  --color-faint: #7a8093;
+  --color-ground: #f3f4f7;
+  --color-panel: #e9ebf1;
+  --color-surface: #ffffff;
+  --color-line: #d9dde6;
+  --color-line-strong: #b9bfcc;
+
+  --color-indigo: #2b3990;
+  --color-indigo-deep: #1f2a6e;
+  --color-indigo-soft: #e7eaf7;
+
+  --color-masuk: #0f6e49;
+  --color-masuk-soft: #e2f2ea;
+  --color-keluar: #ad3a2d;
+  --color-keluar-soft: #f8e6e3;
+  --color-waspada: #8a5a00;
+  --color-waspada-soft: #fbefd8;
+
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.3rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.6rem;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.8rem;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 2.2rem;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  --shadow-pop: 0 6px 20px -6px rgb(22 26 43 / 0.22), 0 2px 6px -2px rgb(22 26 43 / 0.12);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-ground text-ink font-sans antialiased;
+    font-feature-settings: 'cv05', 'ss01';
+  }
+  ::selection {
+    background: var(--color-indigo-soft);
+    color: var(--color-indigo-deep);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-indigo);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  button:not(:disabled),
+  [role='button'],
+  label[for],
+  select {
+    cursor: pointer;
+  }
+  input, select, textarea {
+    caret-color: var(--color-indigo);
+  }
+  a {
+    text-underline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Isi grid boleh menyempit (mencegah halaman melebar di HP karena teks panjang). */
+  .grid > * {
+    min-width: 0;
+  }
+
+  .angka {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum';
+  }
+
+  /* Label ukuran berjahit: tanda khas aplikasi ini. */
+  .label-ukuran {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    height: 1.75rem;
+    padding: 0 0.5rem;
+    border-radius: 5px;
+    background: var(--color-indigo);
+    color: #fff;
+    font-weight: 650;
+    font-size: 0.8125rem;
+    letter-spacing: 0.02em;
+  }
+  .label-ukuran::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border: 1px dashed rgb(255 255 255 / 0.55);
+    border-radius: 3px;
+    pointer-events: none;
+  }
+
+  /* Kartu putih dengan garis tipis. */
+  .panel {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+  }
+
+  .field-input {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-size: 1rem;
+    transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
+  }
+  .field-input::placeholder {
+    color: var(--color-faint);
+  }
+  .field-input:hover {
+    border-color: var(--color-faint);
+  }
+  .field-input:focus {
+    outline: none;
+    border-color: var(--color-indigo);
+    box-shadow: 0 0 0 3px rgb(43 57 144 / 0.16);
+  }
+  .field-input:disabled {
+    background: var(--color-ground);
+    color: var(--color-muted);
+  }
+  .field-input[aria-invalid='true'] {
+    border-color: var(--color-keluar);
+  }
+  select.field-input {
+    appearance: none;
+    padding-right: 2.25rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23555c71' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+  }
+}
+
+@page {
+  size: A4;
+  margin: 14mm;
+}
+
+@media print {
+  main {
+    padding: 0 !important;
+    max-width: none !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+}

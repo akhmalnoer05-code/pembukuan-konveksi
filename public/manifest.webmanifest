@@ -1,0 +1,9 @@
+{
+  "name": "Pembukuan Konveksi",
+  "short_name": "Konveksi",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f3f4f7",
+  "theme_color": "#2b3990",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

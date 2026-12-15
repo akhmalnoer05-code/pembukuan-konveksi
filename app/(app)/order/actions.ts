@@ -1,0 +1,135 @@
+'use server'
+
+import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
+import { sesi } from '@/lib/auth'
+import { parseDesimal, parseRupiah } from '@/lib/format'
+import { pesanGalat, type Hasil } from '@/lib/hasil'
+
+export async function simpanOrder(_: Hasil, fd: FormData): Promise<Hasil> {
+  const { supabase, pemilik } = await sesi()
+  if (!pemilik) return { ok: false, pesan: 'Hanya pemilik yang bisa membuat atau mengubah order.' }
+  let payload: Record<string, unknown>
+  try {
+    payload = JSON.parse(String(fd.get('payload') ?? '{}'))
+  } catch {
+    return { ok: false, pesan: 'Data formulir tidak terbaca. Muat ulang halaman lalu coba lagi.' }
+  }
+  if (!String(payload.customer_id ?? '') && !(payload.customer_baru as { nama?: string } | null)?.nama?.trim()) {
+    return { ok: false, pesan: 'Pilih customer, atau isi nama customer baru.' }
+  }
+  const { data, error } = await supabase.rpc('simpan_order', { payload })
+  if (error) return { ok: false, pesan: pesanGalat(error) }
+  revalidatePath('/order')
+  revalidatePath('/')
+  redirect(`/order/${data}`)
+}
+
+export async function ubahStatus(id: string, status: string): Promise<Hasil> {
+  const { supabase } = await sesi()
+  const { error } = await supabase.from('orders').update({ status }).eq('id', id)
+  if (error) return { ok: false, pesan: pesanGalat(error) }
+  revalidatePath(`/order/${id}`)
+  revalidatePath('/order')
+  revalidatePath('/')
+  return { ok: true }
+}
+
+export async function hapusOrder(id: string): Promise<Hasil> {
+  const { supabase } = await sesi()
+  const { error } = await supabase.from('orders').delete().eq('id', id)
+  if (error) return { ok: false, pesan: pesanGalat(error) }
+  revalidatePath('/order')
+  revalidatePath('/')
+  redirect('/order')
+}
+
+export async function tambahBiaya(orderId: string, _: Hasil, fd: FormData): Promise<Hasil> {
+  const { supabase } = await sesi()
+  const nama_biaya = String(fd.get('nama_biaya') ?? '').trim()
+  const nominal = parseRupiah(String(fd.get('nominal') ?? ''))
+  if (!nama_biaya) return { ok: false, pesan: 'Isi nama biaya, mis. Sablon.' }
+  if (!nominal) return { ok: false, pesan: 'Isi nominal biaya.' }
+  const { error } = await supabase.from('order_costs').insert({
+    order_id: orderId,
+    nama_biaya,
+    cara_hitung: fd.get('cara_hitung') === 'per_pcs' ? 'per_pcs' : 'total',
+    nominal,
+  })
+  if (error) return { ok: false, pesan: pesanGalat(error) }
+  revalidatePath(`/order/${orderId}`)
+  return { ok: true, pesan: `${nama_biaya} ditambahkan.` }
+}
+
+export async function hapusBiaya(orderId: string, id: string): Promise<Hasil> {
+  const { supabase } = await sesi()
+  const { error } = await supabase.from('order_costs').delete().eq('id', id)
+  if (error) return { ok: false, pesan: pesanGalat(error) }
+  revalidatePath(`/order/${orderId}`)
+  return { ok: true }
+}
+
+export async function pakaiBahan(orderId: string, _: Hasil, fd: FormData): Promise<Hasil> {
+  const { supabase } = await sesi()
+  const lot_id = String(fd.get('lot_id') ?? '')
+  const jumlah = parseDesimal(String(fd.get('jumlah') ?? ''))
+  if (!lot_id) return { ok: false, pesan: 'Pilih bahan dari stok.' }
+  if (!(jumlah > 0)) return { ok: false, pesan: 'Isi jumlah yang dipakai, lebih dari 0.' }
+  const { error } = await supabase.from('material_usages').insert({
+    order_id: orderId,
+    lot_id,
+    jumlah,
+    tgl: String(fd.get('tgl') || '') || undefined,
+    catatan: String(fd.get('catatan') ?? '').trim() || null,
+  })
+  if (error) return { ok: false, pesan: pesanGalat(error) }
+  revalidatePath(`/order/${orderId}`)
+  revalidatePath('/stok')
+  return { ok: true, pesan: 'Pemakaian bahan dicatat.' }
+}
+
+export async function hapusPemakaian(orderId: string, id: string): Promise<Hasil> {
+  const { supabase } = await sesi()
+  const { error } = await supabase.from('material_usages').delete().eq('id', id)
+  if (error) return { ok: false, pesan: pesanGalat(error) }
+  revalidatePath(`/order/${orderId}`)
+  revalidatePath('/stok')
+  return { ok: true }
+}
+
+export async function catatPembayaran(orderId: string, _: Hasil, fd: FormData): Promise<Hasil> {
+  const { supabase } = await sesi()
+  const nominal = parseRupiah(String(fd.get('nominal') ?? ''))
+  if (!nominal) return { ok: false, pesan: 'Isi nominal pembayaran.' }
+  const { error } = await supabase.from('payments').insert({
+    order_id: orderId,
+    nominal,
+    tgl: String(fd.get('tgl') || '') || undefined,
+    jenis: String(fd.get('jenis') || 'dp'),
+    metode: String(fd.get('metode') || 'transfer'),
+    rekening: String(fd.get('rekening') ?? '').trim() || null,
+    bukti: String(fd.get('bukti') ?? '') || null,
+    catatan: String(fd.get('catatan') ?? '').trim() || null,
+  })
+  if (error) return { ok: false, pesan: pesanGalat(error) }
+  revalidatePath(`/order/${orderId}`)
+  revalidatePath('/order')
+  revalidatePath('/')
+  return { ok: true, pesan: 'Pembayaran dicatat. Invoice ikut diperbarui.' }
+}
+
+export async function hapusPembayaran(orderId: string, id: string): Promise<Hasil> {
+  const { supabase } = await sesi()
+  const { error } = await supabase.from('payments').delete().eq('id', id)
+  if (error) return { ok: false, pesan: pesanGalat(error) }
+  revalidatePath(`/order/${orderId}`)
+  revalidatePath('/')
+  return { ok: true }
+}
+
+export async function tandaiInvoiceTerkirim(orderId: string): Promise<Hasil> {
+  const { supabase } = await sesi()
+  await supabase.from('invoices').update({ terakhir_dikirim: new Date().toISOString() }).eq('order_id', orderId)
+  revalidatePath(`/order/${orderId}`)
+  return { ok: true }
+}
