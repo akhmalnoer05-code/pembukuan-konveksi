@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: { default: 'Pembukuan Konveksi', template: '%s · Pembukuan Konveksi' },
+  title: { default: 'RelayOne', template: '%s · RelayOne' },
   description: 'Catat order, bahan, biaya, dan pembayaran konveksi di satu tempat.',
   icons: { icon: '/icon.svg' },
   manifest: '/manifest.webmanifest',

@@ -1,6 +1,6 @@
 {
-  "name": "Pembukuan Konveksi",
-  "short_name": "Konveksi",
+  "name": "RelayOne",
+  "short_name": "RelayOne",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f3f4f7",

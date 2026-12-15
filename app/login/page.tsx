@@ -8,14 +8,11 @@ export default async function HalamanMasuk({ searchParams }: { searchParams: Pro
   return (
     <main className="flex min-h-dvh items-center justify-center px-4 py-10">
       <div className="w-full max-w-sm">
-        <div className="mb-6 flex items-center gap-3">
-          <span className="label-ukuran h-9 min-w-9 px-0 text-base" aria-hidden>
-            K
-          </span>
-          <div>
-            <h1 className="text-xl font-bold tracking-[-0.01em]">Pembukuan Konveksi</h1>
-            <p className="text-sm text-muted">Masuk untuk mencatat order dan pengeluaran.</p>
-          </div>
+        <div className="mb-6 flex flex-col items-center text-center">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo-relayone.png" alt="" width={640} height={326} className="mb-3 h-16 w-auto" />
+          <h1 className="text-2xl font-bold tracking-[-0.015em]">RelayOne</h1>
+          <p className="text-sm text-muted">Masuk untuk mencatat order dan pengeluaran.</p>
         </div>
         <div className="panel p-5">
           {sp.nonaktif && (
