@@ -2,21 +2,21 @@
 
 import { useEffect, useRef, useState } from 'react'
 
-/** Latar halaman masuk: pemandangan Swiss & Selandia Baru (video gratis dari Pexels). */
+/** Latar halaman masuk: pemandangan Selandia Baru & Melbourne (video gratis dari Pexels). */
 const ADEGAN = [
-  {
-    video: 'https://videos.pexels.com/video-files/29003680/12543125_2560_1440_29fps.mp4',
-    poster: 'https://images.pexels.com/videos/29003680/kandersteg-lake-oeschinen-lanndscape-migrant-29003680.jpeg?auto=compress&w=1920',
-    tempat: 'Danau Oeschinen, Swiss',
-    kredit: 'Flex Journey',
-    halaman: 'https://www.pexels.com/video/breathtaking-view-of-lake-oeschinen-and-swiss-alps-29003680/',
-  },
   {
     video: 'https://videos.pexels.com/video-files/30333848/13003036_2560_1440_25fps.mp4',
     poster: 'https://images.pexels.com/videos/30333848/glenorchy-mountains-new-zealand-30333848.jpeg?auto=compress&w=1920',
     tempat: 'Glenorchy, Selandia Baru',
     kredit: 'Sebastian Wright',
     halaman: 'https://www.pexels.com/video/tranquil-glenorchy-lakeside-view-30333848/',
+  },
+  {
+    video: 'https://videos.pexels.com/video-files/8284677/8284677-uhd_2560_1440_24fps.mp4',
+    poster: 'https://images.pexels.com/videos/8284677/above-aerial-australia-background-8284677.jpeg?auto=compress&w=1920',
+    tempat: 'Port Melbourne, Australia',
+    kredit: 'Pat Whelen',
+    halaman: 'https://www.pexels.com/video/drone-footage-of-port-melbourne-beach-8284677/',
   },
 ] as const
 
