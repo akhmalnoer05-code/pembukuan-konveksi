@@ -169,6 +169,31 @@
   }
 }
 
+/* Latar halaman masuk: zoom & geser pelan (Ken Burns), muncul halus. */
+@keyframes latar-gerak {
+  from {
+    transform: scale(1.06) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.2) translate3d(-2.5%, -1.5%, 0);
+  }
+}
+@keyframes latar-muncul {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.latar-gerak {
+  animation: latar-gerak 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.latar-muncul {
+  animation: latar-muncul 1.4s ease-out both;
+}
+
 @page {
   size: A4;
   margin: 14mm;
