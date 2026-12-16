@@ -1,0 +1,75 @@
+'use client'
+
+import { useState } from 'react'
+import { Download } from 'lucide-react'
+import { Field, Input, Judul, Textarea, kelasTombol } from '@/components/ui'
+import { LembarSurat, type OpsiSurat } from '@/components/surat-utang'
+import type { DataInvoice } from '@/components/invoice'
+import { rupiah } from '@/lib/format'
+
+export function AturSurat({ orderId, d, logoUrl, ttdUrl, hariIni }: { orderId: string; d: DataInvoice; logoUrl: string | null; ttdUrl: string | null; hariIni: string }) {
+  const [o, setO] = useState<OpsiSurat>({ tglSurat: hariIni, tempat: '', jatuhTempo: '', rincian: true, catatan: '' })
+  const set = <K extends keyof OpsiSurat>(k: K, v: OpsiSurat[K]) => setO((x) => ({ ...x, [k]: v }))
+  const sisa = Math.max(0, Number(d.order.sisa))
+  const namaFile = `Surat pengakuan utang ${d.order.kode} ${d.customer.nama ?? ''}`.trim()
+
+  return (
+    <>
+      <div className="no-print">
+        <Judul
+          kembali={`/order/${orderId}`}
+          judul="Surat pengakuan utang"
+          sub="Ditandatangani kamu dan customer di atas meterai, sebagai bukti tertulis sisa utang. Isinya ikut data order dan pembayaran terbaru."
+        />
+        <section className="panel mb-5 grid gap-4 p-4 sm:grid-cols-3 sm:p-5">
+          <Field label="Batas pelunasan" htmlFor="jt" hint="Kosongkan kalau mau diisi tangan bersama customer.">
+            <Input id="jt" type="date" value={o.jatuhTempo} onChange={(e) => set('jatuhTempo', e.target.value)} />
+          </Field>
+          <Field label="Dibuat di (kota)" htmlFor="tempat" hint="Kosongkan untuk diisi tangan.">
+            <Input id="tempat" placeholder="mis. Bandung" value={o.tempat} onChange={(e) => set('tempat', e.target.value)} />
+          </Field>
+          <Field label="Tanggal surat" htmlFor="tgl-surat">
+            <Input id="tgl-surat" type="date" value={o.tglSurat} onChange={(e) => set('tglSurat', e.target.value || hariIni)} />
+          </Field>
+          <Field label="Ketentuan tambahan (opsional)" htmlFor="catatan" className="sm:col-span-2" hint="Masuk sebagai poin terakhir pernyataan.">
+            <Textarea
+              id="catatan"
+              rows={2}
+              placeholder="mis. Barang akan dikirim setelah pelunasan."
+              value={o.catatan}
+              onChange={(e) => set('catatan', e.target.value)}
+            />
+          </Field>
+          <div className="flex flex-col justify-between gap-3">
+            <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
+              <input type="checkbox" className="size-4 accent-indigo" checked={o.rincian} onChange={(e) => set('rincian', e.target.checked)} />
+              Tampilkan rincian barang
+            </label>
+            <button
+              type="button"
+              className={kelasTombol('utama')}
+              onClick={() => {
+                const judulLama = document.title
+                document.title = namaFile
+                window.print()
+                document.title = judulLama
+              }}
+            >
+              <Download size={18} aria-hidden /> Unduh PDF
+            </button>
+          </div>
+          {sisa <= 0 && (
+            <p className="rounded-[10px] bg-waspada-soft px-3 py-2 text-sm text-waspada sm:col-span-3">
+              Order ini sudah lunas, jadi sisa utang di surat tertulis {rupiah(0)}.
+            </p>
+          )}
+          <p className="text-xs text-muted sm:col-span-3">
+            Unduh PDF membuka dialog cetak; pilih “Simpan sebagai PDF”. Kirim ke customer, minta dicetak, ditandatangani di atas meterai Rp10.000, lalu
+            dikembalikan (foto atau aslinya). Simpan satu rangkap untukmu.
+          </p>
+        </section>
+      </div>
+      <LembarSurat d={d} logoUrl={logoUrl} ttdUrl={ttdUrl} o={o} />
+    </>
+  )
+}

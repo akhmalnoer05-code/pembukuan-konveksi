@@ -1,0 +1,19 @@
+import { notFound } from 'next/navigation'
+import { wajibPemilik } from '@/lib/auth'
+import { hariIni } from '@/lib/format'
+import { urlLogo } from '@/lib/logo'
+import type { DataInvoice } from '@/components/invoice'
+import { AturSurat } from './atur'
+
+export const metadata = { title: 'Surat pengakuan utang' }
+
+export default async function HalamanSurat({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  const { supabase } = await wajibPemilik()
+  const { data: inv } = await supabase.from('invoices').select('token').eq('order_id', id).maybeSingle()
+  if (!inv) notFound()
+  const { data } = await supabase.rpc('invoice_publik', { p_token: inv.token })
+  if (!data) notFound()
+  const d = data as DataInvoice
+  return <AturSurat orderId={id} d={d} logoUrl={urlLogo(supabase, d.usaha.logo_path)} ttdUrl={urlLogo(supabase, d.usaha.ttd_path)} hariIni={hariIni()} />
+}

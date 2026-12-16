@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { FileText, Pencil, Plus } from 'lucide-react'
+import { FileSignature, FileText, Pencil, Plus } from 'lucide-react'
 import { sesi } from '@/lib/auth'
 import { angka, rupiah, tanggalPendek } from '@/lib/format'
 import { labelDari, JENIS_BAYAR, LENGAN, METODE_BAYAR } from '@/lib/konstanta'
@@ -72,6 +72,11 @@ export default async function DetailOrder({
             {pemilik && (
               <TombolLink href={`/order/${o.id}/invoice`} varian="kedua">
                 <FileText size={16} aria-hidden /> Invoice
+              </TombolLink>
+            )}
+            {pemilik && (
+              <TombolLink href={`/order/${o.id}/surat`} varian="kedua">
+                <FileSignature size={16} aria-hidden /> Surat utang
               </TombolLink>
             )}
           </>
