@@ -16,7 +16,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <div className="min-h-dvh">
       <Navigasi pemilik={pemilik} nama={profil.nama || profil.email || 'Pengguna'} namaUsaha={usaha?.nama_usaha ?? 'Konveksi'} keluar={keluar} />
-      <div className="lg:pl-60">
+      <div className="lg:pl-60 print:pl-0">
         <main className="mx-auto w-full max-w-6xl px-4 pt-5 pb-28 sm:px-6 lg:px-8 lg:pt-8 lg:pb-12">
           {children}
           <footer className="no-print mt-12 flex justify-end">

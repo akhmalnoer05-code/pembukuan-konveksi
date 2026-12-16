@@ -45,8 +45,8 @@ export type DataInvoice = {
 export function LembarInvoice({ d, logoUrl, ttdUrl }: { d: DataInvoice; logoUrl?: string | null; ttdUrl?: string | null }) {
   const lunas = Number(d.order.sisa) <= 0 && Number(d.order.tagihan) > 0
   return (
-    <article className="mx-auto w-full max-w-[210mm] bg-white p-5 text-[0.9375rem] text-ink ring-1 ring-line sm:p-10 print:p-0 print:ring-0">
-      <header className="flex flex-wrap items-start justify-between gap-6 border-b border-line pb-6">
+    <article className="mx-auto w-full max-w-[210mm] bg-white p-5 text-[0.9375rem] text-ink ring-1 ring-line sm:p-10 print:max-w-none print:p-0 print:ring-0">
+      <header className="flex flex-wrap items-start justify-between gap-6 border-b border-line pb-6 print:flex-nowrap">
         <div className="flex items-start gap-4">
           {logoUrl && (
             // eslint-disable-next-line @next/next/no-img-element
@@ -58,7 +58,7 @@ export function LembarInvoice({ d, logoUrl, ttdUrl }: { d: DataInvoice; logoUrl?
             <p className="text-sm text-muted">{[d.usaha.no_wa, d.usaha.email].filter(Boolean).join(' · ')}</p>
           </div>
         </div>
-        <div className="sm:text-right">
+        <div className="sm:text-right print:text-right">
           <p className="text-2xl font-bold tracking-[-0.01em]">Invoice</p>
           <p className="angka font-semibold">{d.invoice.nomor}</p>
           <p className="text-sm text-muted">Tanggal {tanggalPendek(d.invoice.tgl_terbit)}</p>
@@ -70,7 +70,7 @@ export function LembarInvoice({ d, logoUrl, ttdUrl }: { d: DataInvoice; logoUrl?
         </div>
       </header>
 
-      <section className="grid gap-4 border-b border-line py-5 sm:grid-cols-2">
+      <section className="grid gap-4 border-b border-line py-5 sm:grid-cols-2 print:grid-cols-2">
         <div>
           <p className="text-sm text-muted">Ditagihkan kepada</p>
           <p className="font-semibold">{d.customer.nama ?? '–'}</p>
@@ -78,7 +78,7 @@ export function LembarInvoice({ d, logoUrl, ttdUrl }: { d: DataInvoice; logoUrl?
           {d.customer.kota && <p className="text-sm">{d.customer.kota}</p>}
           {d.customer.no_wa && <p className="text-sm">{d.customer.no_wa}</p>}
         </div>
-        <div className="sm:text-right">
+        <div className="sm:text-right print:text-right">
           <p className="text-sm text-muted">Order</p>
           <p className="font-semibold">{d.order.kode}</p>
           <p className="text-sm">Dipesan {tanggalPendek(d.order.tgl_order)}</p>
@@ -120,8 +120,8 @@ export function LembarInvoice({ d, logoUrl, ttdUrl }: { d: DataInvoice; logoUrl?
       </table>
 
       <div className="break-inside-avoid">
-        <section className="mt-5 flex flex-col gap-6 sm:flex-row sm:justify-between">
-          <div className="text-sm sm:max-w-[45%]">
+        <section className="mt-5 flex flex-col gap-6 sm:flex-row sm:justify-between print:flex-row print:justify-between">
+          <div className="text-sm sm:max-w-[45%] print:max-w-[45%]">
             {d.usaha.no_rekening && (
               <>
                 <p className="text-muted">Pembayaran transfer ke</p>
@@ -133,7 +133,7 @@ export function LembarInvoice({ d, logoUrl, ttdUrl }: { d: DataInvoice; logoUrl?
             )}
             {d.usaha.catatan_invoice && <p className="mt-3 text-muted">{d.usaha.catatan_invoice}</p>}
           </div>
-          <dl className="angka w-full text-sm sm:w-72">
+          <dl className="angka w-full text-sm sm:w-72 print:w-72">
             <div className="flex justify-between py-1">
               <dt className="text-muted">Total ({d.order.total_pcs} pcs)</dt>
               <dd className="font-semibold">{rupiah(d.order.tagihan)}</dd>

@@ -41,7 +41,7 @@ export function LembarSurat({ d, logoUrl, ttdUrl, o }: { d: DataInvoice; logoUrl
   )
 
   return (
-    <article className="mx-auto w-full max-w-[210mm] bg-white p-4 text-[0.9375rem] leading-relaxed text-ink ring-1 ring-line sm:p-12 print:p-0 print:text-[11pt] print:leading-[1.4] print:ring-0">
+    <article className="mx-auto w-full max-w-[210mm] bg-white p-4 text-[0.9375rem] leading-relaxed text-ink ring-1 ring-line sm:p-12 print:max-w-none print:p-0 print:text-[11pt] print:leading-[1.4] print:ring-0">
       <header className="flex items-center gap-4 border-b-2 border-ink pb-4 print:pb-2">
         {logoUrl && (
           // eslint-disable-next-line @next/next/no-img-element
