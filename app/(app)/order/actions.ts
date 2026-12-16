@@ -181,3 +181,13 @@ export async function isiHppStandar(orderId: string): Promise<Hasil> {
   revalidatePath('/')
   return { ok: true, pesan: 'HPP standar dipakai untuk order ini.' }
 }
+
+export async function ubahTanggalPemakaian(orderId: string, id: string, tgl: string): Promise<Hasil> {
+  const { supabase } = await sesi()
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(tgl) || Number.isNaN(Date.parse(tgl))) return { ok: false, pesan: 'Tanggal tidak valid.' }
+  const { data, error } = await supabase.from('material_usages').update({ tgl }).eq('id', id).select('id')
+  if (error) return { ok: false, pesan: pesanGalat(error) }
+  if (!data?.length) return { ok: false, pesan: 'Kamu tidak punya akses untuk mengubah catatan ini.' }
+  revalidatePath(`/order/${orderId}`)
+  return { ok: true }
+}

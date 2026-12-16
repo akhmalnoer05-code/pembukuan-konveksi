@@ -8,7 +8,7 @@ export default async function BarangMasukBaru({ searchParams }: { searchParams: 
   const sp = await searchParams
   const { supabase } = await sesi()
   const orderId = sp.order && /^[0-9a-f-]{36}$/i.test(sp.order) ? sp.order : null
-  const { data: order } = orderId ? await supabase.from('orders').select('id, kode').eq('id', orderId).maybeSingle() : { data: null }
+  const { data: order } = orderId ? await supabase.from('orders').select('id, kode, tgl_order').eq('id', orderId).maybeSingle() : { data: null }
   const [{ data: suppliers }, { data: lots }] = await Promise.all([
     supabase.from('suppliers').select('id, nama').order('nama'),
     supabase.from('material_lots').select('bahan').limit(2000),
@@ -25,7 +25,7 @@ export default async function BarangMasukBaru({ searchParams }: { searchParams: 
             : 'Semua bahan masuk ke stok dulu, lalu dipakai per order dari halaman order.'
         }
       />
-      <FormBarangMasuk suppliers={suppliers ?? []} daftarBahan={bahan} kembaliOrder={order?.id} />
+      <FormBarangMasuk suppliers={suppliers ?? []} daftarBahan={bahan} kembaliOrder={order?.id} tglOrder={order?.tgl_order} kodeOrder={order?.kode} />
     </>
   )
 }

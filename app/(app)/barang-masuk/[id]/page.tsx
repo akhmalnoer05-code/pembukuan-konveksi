@@ -1,9 +1,9 @@
 import { notFound } from 'next/navigation'
 import { sesi } from '@/lib/auth'
-import { tanggalPendek } from '@/lib/format'
 import { Bagian, Judul, Ringkas, Uang } from '@/components/ui'
 import { TombolHapus } from '@/components/form'
-import { hapusPembelian } from '../actions'
+import { hapusPembelian, ubahTanggalPembelian } from '../actions'
+import { UbahTanggal } from '@/components/ubah-tanggal'
 import { TombolStatusBayar } from './status'
 import { BarisBahan } from './baris-bahan'
 
@@ -25,7 +25,13 @@ export default async function DetailBarangMasuk({ params }: { params: Promise<{ 
       <Judul
         kembali="/barang-masuk"
         judul={p.supplier_nama ?? 'Barang masuk'}
-        sub={`${tanggalPendek(p.tgl)}${p.no_nota ? ` · nota ${p.no_nota}` : ''}${p.dicatat_oleh ? ` · dicatat ${p.dicatat_oleh}` : ''}`}
+        sub={
+          <>
+            <UbahTanggal tgl={p.tgl} simpan={ubahTanggalPembelian.bind(null, id)} label="Ubah tanggal beli" bolehUbah={bolehUbah} />
+            {p.no_nota ? ` · nota ${p.no_nota}` : ''}
+            {p.dicatat_oleh ? ` · dicatat ${p.dicatat_oleh}` : ''}
+          </>
+        }
         aksi={bolehUbah ? <TombolStatusBayar id={id} status={p.status_bayar} /> : undefined}
       />
       <div className="mb-5">

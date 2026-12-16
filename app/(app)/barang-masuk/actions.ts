@@ -79,3 +79,18 @@ export async function ubahBahan(purchaseId: string, lotId: string, _: Hasil, fd:
   revalidatePath('/')
   return { ok: true, pesan: 'Bahan diperbarui. Stok dan laba order yang memakainya ikut dihitung ulang.' }
 }
+
+const tanggalSah = (t: string) => /^\d{4}-\d{2}-\d{2}$/.test(t) && !Number.isNaN(Date.parse(t))
+
+export async function ubahTanggalPembelian(id: string, tgl: string): Promise<Hasil> {
+  const { supabase } = await sesi()
+  if (!tanggalSah(tgl)) return { ok: false, pesan: 'Tanggal tidak valid.' }
+  const { data, error } = await supabase.from('purchases').update({ tgl }).eq('id', id).select('id')
+  if (error) return { ok: false, pesan: pesanGalat(error) }
+  if (!data?.length) return { ok: false, pesan: 'Kamu tidak punya akses untuk mengubah nota ini.' }
+  revalidatePath(`/barang-masuk/${id}`)
+  revalidatePath('/barang-masuk')
+  revalidatePath('/stok')
+  revalidatePath('/laporan')
+  return { ok: true }
+}

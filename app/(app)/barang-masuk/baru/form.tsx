@@ -18,15 +18,19 @@ export function FormBarangMasuk({
   suppliers,
   daftarBahan,
   kembaliOrder,
+  tglOrder,
+  kodeOrder,
 }: {
   suppliers: { id: string; nama: string }[]
   daftarBahan: string[]
   kembaliOrder?: string
+  tglOrder?: string
+  kodeOrder?: string
 }) {
   const [hasil, aksi] = useActionState<Hasil, FormData>(simpanPembelian, null)
   const [supplierId, setSupplierId] = useState('')
   const [supplierBaru, setSupplierBaru] = useState({ nama: '', jenis: 'kain' })
-  const [kepala, setKepala] = useState({ tgl: hariIni(), no_nota: '', status_bayar: 'lunas', catatan: '' })
+  const [kepala, setKepala] = useState({ tgl: tglOrder ?? hariIni(), no_nota: '', status_bayar: 'lunas', catatan: '' })
   const [baris, setBaris] = useState<Baris[]>([barisBaru()])
 
   const ubah = (i: number, p: Partial<Baris>) => setBaris((b) => b.map((x, j) => (j === i ? { ...x, ...p } : x)))
@@ -68,7 +72,24 @@ export function FormBarangMasuk({
             <option value="__baru">+ Supplier baru</option>
           </Select>
         </Field>
-        <Field label="Tanggal beli" htmlFor="tgl">
+        <Field
+          label="Tanggal beli"
+          htmlFor="tgl"
+          hint={
+            tglOrder ? (
+              <>
+                Mengikuti tanggal order {kodeOrder}. Ubah kalau notanya beda tanggal.{' '}
+                {kepala.tgl !== hariIni() && (
+                  <button type="button" className="font-semibold text-indigo hover:underline" onClick={() => setKepala({ ...kepala, tgl: hariIni() })}>
+                    Pakai hari ini
+                  </button>
+                )}
+              </>
+            ) : (
+              'Sesuaikan dengan tanggal di nota.'
+            )
+          }
+        >
           <Input id="tgl" type="date" value={kepala.tgl} onChange={(e) => setKepala({ ...kepala, tgl: e.target.value })} />
         </Field>
         {supplierId === '__baru' && (

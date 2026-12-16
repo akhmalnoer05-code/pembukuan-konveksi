@@ -47,10 +47,11 @@ export function PilihStatus({ id, status }: { id: string; status: string }) {
 
 type Lot = { id: string; bahan: string; warna: string | null; label: string | null; satuan: string; sisa: number; supplier_nama: string | null }
 
-export function FormPakaiBahan({ orderId, stok }: { orderId: string; stok: Lot[] }) {
+export function FormPakaiBahan({ orderId, stok, tglOrder }: { orderId: string; stok: Lot[]; tglOrder: string }) {
   const [hasil, aksi] = useActionState<Hasil, FormData>(pakaiBahan.bind(null, orderId), null)
   const [lotId, setLotId] = useState('')
   const [jumlah, setJumlah] = useState('')
+  const [tgl, setTgl] = useState(tglOrder)
   const lot = stok.find((l) => l.id === lotId)
   useEffect(() => {
     if (hasil?.ok) setJumlah('')
@@ -65,7 +66,7 @@ export function FormPakaiBahan({ orderId, stok }: { orderId: string; stok: Lot[]
     )
 
   return (
-    <Formulir aksi={aksi} className="grid gap-3 sm:grid-cols-[2fr_1fr_1fr_auto] sm:items-end">
+    <Formulir aksi={aksi} className="grid gap-3 sm:grid-cols-[2fr_1fr_1fr_auto] sm:items-start">
       <Field label="Bahan dari stok" htmlFor="lot">
         <Select id="lot" name="lot_id" required value={lotId} onChange={(e) => setLotId(e.target.value)}>
           <option value="">Pilih rol atau bahan</option>
@@ -89,10 +90,22 @@ export function FormPakaiBahan({ orderId, stok }: { orderId: string; stok: Lot[]
       >
         <Input id="jumlah" name="jumlah" inputMode="decimal" required placeholder="mis. 12,5" value={jumlah} onChange={(e) => setJumlah(e.target.value)} />
       </Field>
-      <Field label="Tanggal" htmlFor="tgl-pakai">
-        <Input id="tgl-pakai" name="tgl" type="date" defaultValue={hariIni()} />
+      <Field
+        label="Tanggal"
+        htmlFor="tgl-pakai"
+        hint={
+          tgl === tglOrder ? (
+            'Sama dengan tanggal order'
+          ) : (
+            <button type="button" className="font-semibold text-indigo hover:underline" onClick={() => setTgl(tglOrder)}>
+              Samakan dengan tanggal order
+            </button>
+          )
+        }
+      >
+        <Input id="tgl-pakai" name="tgl" type="date" required value={tgl} onChange={(e) => setTgl(e.target.value)} />
       </Field>
-      <TombolKirim className="sm:mb-[1.375rem]">Catat pemakaian</TombolKirim>
+      <TombolKirim className="sm:mt-[1.625rem]">Catat pemakaian</TombolKirim>
       <div className="sm:col-span-4">
         <PesanHasil hasil={hasil} />
       </div>

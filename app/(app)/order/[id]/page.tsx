@@ -6,7 +6,8 @@ import { angka, rupiah, tanggalPendek } from '@/lib/format'
 import { labelDari, JENIS_BAYAR, LENGAN, METODE_BAYAR } from '@/lib/konstanta'
 import { Bagian, Judul, Kosong, Lencana, Ringkas, StatusOrder, Tab, TombolLink, Uang } from '@/components/ui'
 import { TombolHapus } from '@/components/form'
-import { hapusBiaya, hapusOrder, hapusPembayaran, hapusPemakaian, hapusReject } from '../actions'
+import { hapusBiaya, hapusOrder, hapusPembayaran, hapusPemakaian, hapusReject, ubahTanggalPemakaian } from '../actions'
+import { UbahTanggal } from '@/components/ubah-tanggal'
 import { FormBayar, FormBiaya, FormPakaiBahan, FormReject, PilihStatus, TombolHppStandar } from './komponen'
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
@@ -98,7 +99,7 @@ export default async function DetailOrder({
       <Tab aktif={tab} items={tabs.map((t) => ({ ...t, href: `/order/${id}?tab=${t.kunci}` }))} />
 
       {tab === 'rincian' && <Rincian orderId={id} catatan={order?.catatan} pemilik={pemilik} />}
-      {tab === 'bahan' && <Bahan orderId={id} pemilik={pemilik} baru={sp.baru === '1'} />}
+      {tab === 'bahan' && <Bahan orderId={id} pemilik={pemilik} baru={sp.baru === '1'} tglOrder={o.tgl_order} />}
       {tab === 'biaya' && pemilik && <Biaya orderId={id} pcs={Number(o.total_pcs)} maklun={Number(order?.biaya_maklun_per_pcs ?? 0)} />}
       {tab === 'pengeluaran' && <Pengeluaran orderId={id} />}
       {tab === 'reject' && <Reject orderId={id} pemilik={pemilik} />}
@@ -188,7 +189,7 @@ async function Rincian({ orderId, catatan, pemilik }: { orderId: string; catatan
   )
 }
 
-async function Bahan({ orderId, pemilik, baru }: { orderId: string; pemilik: boolean; baru: boolean }) {
+async function Bahan({ orderId, pemilik, baru, tglOrder }: { orderId: string; pemilik: boolean; baru: boolean; tglOrder: string }) {
   const { supabase, user } = await sesi()
   const [{ data: pakai }, { data: stok }] = await Promise.all([
     supabase.from('v_pemakaian').select('*').eq('order_id', orderId).order('tgl', { ascending: false }),
@@ -213,7 +214,7 @@ async function Bahan({ orderId, pemilik, baru }: { orderId: string; pemilik: boo
           </TombolLink>
         }
       >
-        <FormPakaiBahan orderId={orderId} stok={(stok ?? []).map((s) => ({ ...s, sisa: Number(s.sisa) }))} />
+        <FormPakaiBahan orderId={orderId} tglOrder={tglOrder} stok={(stok ?? []).map((s) => ({ ...s, sisa: Number(s.sisa) }))} />
       </Bagian>
       <Bagian judul="Bahan terpakai" aksi={pemilik ? <span className="text-sm text-muted">Nilai {rupiah(total)}</span> : undefined}>
         {(pakai ?? []).length === 0 ? (
@@ -225,7 +226,13 @@ async function Bahan({ orderId, pemilik, baru }: { orderId: string; pemilik: boo
                 <div>
                   <p className="font-medium">{[p.bahan, p.warna, p.label].filter(Boolean).join(' · ')}</p>
                   <p className="text-sm text-muted">
-                    {tanggalPendek(p.tgl)} · <span className="angka">{angka(p.jumlah)}</span> {p.satuan}
+                    <UbahTanggal
+                      tgl={p.tgl}
+                      simpan={ubahTanggalPemakaian.bind(null, orderId, p.id)}
+                      label="Ubah tanggal pemakaian"
+                      bolehUbah={pemilik || milikSaya.has(p.id)}
+                    />{' '}
+                    · <span className="angka">{angka(p.jumlah)}</span> {p.satuan}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
