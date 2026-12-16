@@ -4,10 +4,23 @@ import { useState } from 'react'
 import { Download } from 'lucide-react'
 import { Field, Input, Judul, Textarea, kelasTombol } from '@/components/ui'
 import { LembarSurat, type OpsiSurat } from '@/components/surat-utang'
+import { SkalaKertas } from '@/components/skala-kertas'
 import type { DataInvoice } from '@/components/invoice'
 import { rupiah } from '@/lib/format'
 
-export function AturSurat({ orderId, d, logoUrl, ttdUrl, hariIni }: { orderId: string; d: DataInvoice; logoUrl: string | null; ttdUrl: string | null; hariIni: string }) {
+export function AturSurat({
+  orderId,
+  d,
+  logoUrl,
+  ttdUrl,
+  hariIni,
+}: {
+  orderId: string
+  d: DataInvoice
+  logoUrl: string | null
+  ttdUrl: string | null
+  hariIni: string
+}) {
   const [o, setO] = useState<OpsiSurat>({ tglSurat: hariIni, tempat: '', jatuhTempo: '', rincian: true, catatan: '' })
   const set = <K extends keyof OpsiSurat>(k: K, v: OpsiSurat[K]) => setO((x) => ({ ...x, [k]: v }))
   const sisa = Math.max(0, Number(d.order.sisa))
@@ -64,12 +77,14 @@ export function AturSurat({ orderId, d, logoUrl, ttdUrl, hariIni }: { orderId: s
             </p>
           )}
           <p className="text-xs text-muted sm:col-span-3">
-            Unduh PDF membuka dialog cetak; pilih “Simpan sebagai PDF”. Kirim ke customer, minta dicetak, ditandatangani di atas meterai Rp10.000, lalu
-            dikembalikan (foto atau aslinya). Simpan satu rangkap untukmu.
+            Unduh PDF membuka dialog cetak; pilih “Simpan sebagai PDF”. Kirim ke customer, minta dicetak, ditandatangani di atas meterai Rp10.000,
+            lalu dikembalikan (foto atau aslinya). Simpan satu rangkap untukmu.
           </p>
         </section>
       </div>
-      <LembarSurat d={d} logoUrl={logoUrl} ttdUrl={ttdUrl} o={o} />
+      <SkalaKertas>
+        <LembarSurat d={d} logoUrl={logoUrl} ttdUrl={ttdUrl} o={o} />
+      </SkalaKertas>
     </>
   )
 }

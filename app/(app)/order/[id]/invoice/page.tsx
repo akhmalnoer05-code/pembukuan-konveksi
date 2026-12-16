@@ -4,6 +4,7 @@ import { wajibPemilik } from '@/lib/auth'
 import { nomorWa, rupiah } from '@/lib/format'
 import { Judul } from '@/components/ui'
 import { LembarInvoice, type DataInvoice } from '@/components/invoice'
+import { SkalaKertas } from '@/components/skala-kertas'
 import { logoUsaha, urlLogo } from '@/lib/logo'
 import { AksiInvoice } from './aksi'
 
@@ -33,7 +34,9 @@ export default async function HalamanInvoice({ params }: { params: Promise<{ id:
     sisa > 0 ? `Sisa tagihan: ${rupiah(sisa)}` : `Status: LUNAS. Terima kasih!`,
     ``,
     `Lihat & unduh invoice: ${link}`,
-    ...(sisa > 0 && d.usaha.no_rekening ? [``, `Transfer ke ${d.usaha.bank ?? ''} ${d.usaha.no_rekening}${d.usaha.atas_nama ? ` a.n. ${d.usaha.atas_nama}` : ''}`] : []),
+    ...(sisa > 0 && d.usaha.no_rekening
+      ? [``, `Transfer ke ${d.usaha.bank ?? ''} ${d.usaha.no_rekening}${d.usaha.atas_nama ? ` a.n. ${d.usaha.atas_nama}` : ''}`]
+      : []),
   ].join('\n')
   const wa = nomorWa(d.customer.no_wa)
   const waUrl = `https://wa.me/${wa ?? ''}?text=${encodeURIComponent(pesan)}`
@@ -44,7 +47,9 @@ export default async function HalamanInvoice({ params }: { params: Promise<{ id:
         <Judul kembali={`/order/${id}`} judul={`Invoice ${d.invoice.nomor}`} sub="Isinya ikut berubah setiap ada pembayaran baru." />
         <AksiInvoice orderId={id} link={link} waUrl={waUrl} adaNomor={Boolean(wa)} terakhirDikirim={inv.terakhir_dikirim} />
       </div>
-      <LembarInvoice d={d} logoUrl={logoUrl} ttdUrl={ttdUrl} />
+      <SkalaKertas>
+        <LembarInvoice d={d} logoUrl={logoUrl} ttdUrl={ttdUrl} />
+      </SkalaKertas>
     </>
   )
 }

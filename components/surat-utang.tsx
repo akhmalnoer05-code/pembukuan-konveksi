@@ -33,7 +33,7 @@ export function LembarSurat({ d, logoUrl, ttdUrl, o }: { d: DataInvoice; logoUrl
     }
   })
   const baris = (label: string, isi: React.ReactNode) => (
-    <div className="grid grid-cols-[6.5rem_0.75rem_1fr] py-0.5 sm:grid-cols-[8.5rem_1rem_1fr] print:grid-cols-[8.5rem_1rem_1fr] print:py-0">
+    <div className="grid grid-cols-[8.5rem_1rem_1fr] py-0.5 print:py-0">
       <span>{label}</span>
       <span>:</span>
       <span className="min-w-0 break-words">{isi}</span>
@@ -41,7 +41,7 @@ export function LembarSurat({ d, logoUrl, ttdUrl, o }: { d: DataInvoice; logoUrl
   )
 
   return (
-    <article className="mx-auto w-full max-w-[210mm] bg-white p-4 text-[0.9375rem] leading-relaxed text-ink ring-1 ring-line sm:p-12 print:max-w-none print:p-0 print:text-[11pt] print:leading-[1.4] print:ring-0">
+    <article className="w-full bg-white p-12 text-[0.9375rem] leading-relaxed text-ink ring-1 ring-line print:p-0 print:text-[11pt] print:leading-[1.4] print:ring-0">
       <header className="flex items-center gap-4 border-b-2 border-ink pb-4 print:pb-2">
         {logoUrl && (
           // eslint-disable-next-line @next/next/no-img-element
@@ -87,7 +87,7 @@ export function LembarSurat({ d, logoUrl, ttdUrl, o }: { d: DataInvoice; logoUrl
 
       <p className="mt-5 print:mt-3">Dengan ini Pihak Kedua menyatakan dengan sebenarnya bahwa:</p>
 
-      <ol className="mt-2 list-decimal space-y-2 pl-6 sm:pl-9 print:mt-1 print:space-y-1 print:pl-9">
+      <ol className="mt-2 list-decimal space-y-2 pl-9 print:mt-1 print:space-y-1">
         <li>
           Pihak Kedua telah memesan barang kepada Pihak Pertama dengan kode order <span className="font-semibold">{d.order.kode}</span> (invoice{' '}
           {d.invoice.nomor}) tanggal {tanggalPanjang(d.order.tgl_order)}, sebanyak <span className="angka">{d.order.total_pcs}</span> pcs dengan nilai
@@ -151,7 +151,7 @@ export function LembarSurat({ d, logoUrl, ttdUrl, o }: { d: DataInvoice; logoUrl
           {o.tempat.trim() || <Kosong lebar="w-32" />}, {tanggalPanjang(o.tglSurat)}
         </p>
 
-        <section className="mt-4 grid grid-cols-2 gap-4 text-center sm:gap-10 print:mt-1 print:gap-10">
+        <section className="mt-4 grid grid-cols-2 gap-10 text-center print:mt-1">
           <div>
             <p>Pihak Pertama,</p>
             <div className="flex h-32 items-center justify-center print:h-16">

@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { createAnonClient } from '@/lib/supabase/server'
 import { LembarInvoice, type DataInvoice } from '@/components/invoice'
+import { SkalaKertas } from '@/components/skala-kertas'
 import { logoUsaha, urlLogo } from '@/lib/logo'
 import { TombolCetak } from './cetak'
 
@@ -21,7 +22,9 @@ export default async function InvoicePublik({ params }: { params: Promise<{ toke
       <div className="no-print mx-auto mb-4 flex max-w-[210mm] justify-end">
         <TombolCetak />
       </div>
-      <LembarInvoice d={d} logoUrl={logoUrl} ttdUrl={ttdUrl} />
+      <SkalaKertas>
+        <LembarInvoice d={d} logoUrl={logoUrl} ttdUrl={ttdUrl} />
+      </SkalaKertas>
     </main>
   )
 }
