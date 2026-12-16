@@ -4,9 +4,9 @@ import { useActionState, useState, useTransition } from 'react'
 import { Loader2, Upload } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { Field, Input, Select, Textarea, kelasTombol } from '@/components/ui'
-import { PesanHasil, TombolKirim, Formulir } from '@/components/form'
+import { InputRupiah, PesanHasil, TombolKirim, Formulir } from '@/components/form'
 import type { Hasil } from '@/lib/hasil'
-import { gantiPassword, simpanUsaha, tambahPengguna, ubahPengguna } from './actions'
+import { gantiPassword, simpanHpp, simpanUsaha, tambahPengguna, ubahPengguna } from './actions'
 
 type Usaha = Record<string, string | null>
 
@@ -129,6 +129,32 @@ export function FormUsaha({ u, logoUrl, ttdUrl }: { u: Usaha; logoUrl: string | 
       <div className="flex flex-col gap-2 sm:col-span-2">
         <PesanHasil hasil={hasil} />
         <TombolKirim className="sm:self-start">Simpan data usaha</TombolKirim>
+      </div>
+    </Formulir>
+  )
+}
+
+export function FormHpp({ u }: { u: Record<string, unknown> }) {
+  const [hasil, aksi] = useActionState<Hasil, FormData>(simpanHpp, null)
+  const n = (k: string) => (u[k] == null ? null : Number(u[k]))
+  return (
+    <Formulir aksi={aksi} className="grid gap-4 sm:grid-cols-3">
+      <p className="text-sm text-muted sm:col-span-3">
+        Biaya bikin 1 kaos: kain + rib + jahit. Angka ini otomatis terisi di setiap item order baru sesuai lengannya, dan masih bisa diubah per
+        order. Kalau harga kain naik, cukup ganti di sini. Order yang sudah ada tidak ikut berubah.
+      </p>
+      <Field label="Lengan pendek" htmlFor="hpp_pendek">
+        <InputRupiah id="hpp_pendek" name="hpp_pendek" defaultValue={n('hpp_pendek')} />
+      </Field>
+      <Field label="Lengan panjang" htmlFor="hpp_panjang">
+        <InputRupiah id="hpp_panjang" name="hpp_panjang" defaultValue={n('hpp_panjang')} />
+      </Field>
+      <Field label="Tanpa lengan" htmlFor="hpp_tanpa">
+        <InputRupiah id="hpp_tanpa" name="hpp_tanpa" defaultValue={n('hpp_tanpa')} />
+      </Field>
+      <div className="flex flex-col gap-2 sm:col-span-3">
+        <PesanHasil hasil={hasil} />
+        <TombolKirim className="sm:self-start">Simpan HPP standar</TombolKirim>
       </div>
     </Formulir>
   )

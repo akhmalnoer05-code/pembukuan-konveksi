@@ -1,12 +1,12 @@
 'use client'
 
 import { useActionState, useEffect, useState, useTransition } from 'react'
-import { Field, Input, Select } from '@/components/ui'
+import { Field, Input, Select, kelasTombol } from '@/components/ui'
 import { FotoNota, InputRupiah, PesanHasil, TombolKirim, Formulir } from '@/components/form'
 import { JENIS_BAYAR, METODE_BAYAR, STATUS_ORDER } from '@/lib/konstanta'
 import { angka, hariIni } from '@/lib/format'
 import type { Hasil } from '@/lib/hasil'
-import { catatPembayaran, pakaiBahan, tambahBiaya, ubahStatus } from '../actions'
+import { catatPembayaran, isiHppStandar, pakaiBahan, tambahBiaya, tambahReject, ubahStatus } from '../actions'
 
 export function PilihStatus({ id, status }: { id: string; status: string }) {
   const [nilai, setNilai] = useState(status)
@@ -210,5 +210,77 @@ export function FormBayar({
         <TombolKirim className="sm:self-start">Catat pembayaran</TombolKirim>
       </div>
     </Formulir>
+  )
+}
+
+export function FormReject({ orderId, barang }: { orderId: string; barang: { nama: string; ukuran: string[] }[] }) {
+  const [hasil, aksi] = useActionState<Hasil, FormData>(tambahReject.bind(null, orderId), null)
+  const [nama, setNama] = useState(barang.length === 1 ? barang[0].nama : '')
+  const [kunci, setKunci] = useState(0)
+  useEffect(() => {
+    if (hasil?.ok) setKunci((k) => k + 1)
+  }, [hasil])
+  const ukuran = barang.find((b) => b.nama === nama)?.ukuran ?? []
+  return (
+    <Formulir key={kunci} aksi={aksi} className="grid gap-3 sm:grid-cols-6 sm:items-end">
+      <Field label="Jenis" htmlFor="rj-jenis" className="sm:col-span-2">
+        <Select id="rj-jenis" name="jenis" defaultValue="reject">
+          <option value="reject">Reject (cacat produksi)</option>
+          <option value="rusak">Rusak</option>
+          <option value="sisa">Sisa / lebih</option>
+        </Select>
+      </Field>
+      <Field label="Barang" htmlFor="rj-barang" className="sm:col-span-2">
+        <Select id="rj-barang" name="nama_barang" value={nama} onChange={(e) => setNama(e.target.value)}>
+          <option value="">Semua / tidak spesifik</option>
+          {barang.map((b) => (
+            <option key={b.nama} value={b.nama}>
+              {b.nama}
+            </option>
+          ))}
+        </Select>
+      </Field>
+      <Field label="Ukuran" htmlFor="rj-ukuran">
+        <Select id="rj-ukuran" name="ukuran" defaultValue="">
+          <option value="">–</option>
+          {(ukuran.length ? ukuran : ['XS', 'S', 'M', 'L', 'XL', 'XXL']).map((u) => (
+            <option key={u} value={u}>
+              {u}
+            </option>
+          ))}
+        </Select>
+      </Field>
+      <Field label="Jumlah (pcs)" htmlFor="rj-qty">
+        <Input id="rj-qty" name="qty" inputMode="numeric" required placeholder="0" className="angka text-right" />
+      </Field>
+      <Field label="Tanggal" htmlFor="rj-tgl" className="sm:col-span-2">
+        <Input id="rj-tgl" name="tgl" type="date" defaultValue={hariIni()} />
+      </Field>
+      <Field label="Catatan" htmlFor="rj-catatan" className="sm:col-span-4">
+        <Input id="rj-catatan" name="catatan" placeholder="mis. sablon luntur, jahitan miring, kelebihan potong" />
+      </Field>
+      <div className="flex flex-col gap-2 sm:col-span-6">
+        <PesanHasil hasil={hasil} />
+        <TombolKirim className="sm:self-start">Catat</TombolKirim>
+      </div>
+    </Formulir>
+  )
+}
+
+export function TombolHppStandar({ orderId, label }: { orderId: string; label: string }) {
+  const [jalan, mulai] = useTransition()
+  const [pesan, setPesan] = useState<Hasil>(null)
+  return (
+    <div className="flex flex-col gap-1">
+      <button
+        type="button"
+        disabled={jalan}
+        className={kelasTombol('utama', 'self-start')}
+        onClick={() => mulai(async () => setPesan(await isiHppStandar(orderId)))}
+      >
+        {label}
+      </button>
+      <PesanHasil hasil={pesan} />
+    </div>
   )
 }

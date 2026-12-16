@@ -1,7 +1,7 @@
 import { sesi } from '@/lib/auth'
 import { urlLogo } from '@/lib/logo'
 import { Bagian, Judul } from '@/components/ui'
-import { BarisPengguna, FormPassword, FormTambahPengguna, FormUsaha } from './form'
+import { BarisPengguna, FormHpp, FormPassword, FormTambahPengguna, FormUsaha } from './form'
 
 export const metadata = { title: 'Pengaturan' }
 
@@ -21,6 +21,11 @@ export default async function Pengaturan() {
         {pemilik && usaha && (
           <Bagian judul="Data usaha">
             <FormUsaha u={usaha} logoUrl={logoUrl} ttdUrl={ttdUrl} />
+          </Bagian>
+        )}
+        {pemilik && usaha && (
+          <Bagian judul="HPP standar per pcs">
+            <FormHpp u={usaha} />
           </Bagian>
         )}
         {pemilik && (

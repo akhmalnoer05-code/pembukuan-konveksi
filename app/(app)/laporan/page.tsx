@@ -94,8 +94,20 @@ async function LabaPerOrder({ dari, sampai }: { dari: string; sampai: string }) 
           <TombolEkspor
             namaFile={`laba-per-order_${dari}_${sampai}`}
             judul={`Laba per order ${tanggal(dari)} – ${tanggal(sampai)}`}
-            kolom={['Order', 'Tanggal', 'Customer', 'Pcs', 'Tagihan', 'Bahan', 'Maklun', 'Biaya lain', 'Operasional', 'Laba']}
-            baris={rows.map((r) => [r.kode, tanggal(r.tgl_order), r.customer_nama, Number(r.total_pcs), Number(r.tagihan), Number(r.biaya_bahan), Number(r.biaya_maklun), Number(r.biaya_lain), Number(r.pengeluaran), Number(r.laba)])}
+            kolom={['Order', 'Tanggal', 'Customer', 'Pcs', 'Tagihan', 'HPP', 'Dasar HPP', 'Biaya lain', 'Operasional', 'Laba', 'Sisa/rusak/reject (pcs)']}
+            baris={rows.map((r) => [
+              r.kode,
+              tanggal(r.tgl_order),
+              r.customer_nama,
+              Number(r.total_pcs),
+              Number(r.tagihan),
+              Number(r.hpp) - Number(r.biaya_lain),
+              r.pakai_hpp ? 'HPP per pcs' : 'Bahan + maklun',
+              Number(r.biaya_lain),
+              Number(r.pengeluaran),
+              Number(r.laba),
+              Number(r.pcs_reject ?? 0),
+            ])}
           />
         }
       >
@@ -105,10 +117,10 @@ async function LabaPerOrder({ dari, sampai }: { dari: string; sampai: string }) 
               <tr className="border-b border-line">
                 <th className="py-2 pr-3 font-semibold">Order</th>
                 <th className="px-3 py-2 text-right font-semibold">Tagihan</th>
-                <th className="px-3 py-2 text-right font-semibold">Bahan</th>
-                <th className="px-3 py-2 text-right font-semibold">Maklun</th>
+                <th className="px-3 py-2 text-right font-semibold">HPP</th>
                 <th className="px-3 py-2 text-right font-semibold">Biaya lain</th>
                 <th className="px-3 py-2 text-right font-semibold">Operasional</th>
+                <th className="px-3 py-2 text-right font-semibold">Reject</th>
                 <th className="py-2 pl-3 text-right font-semibold">Laba</th>
               </tr>
             </thead>
@@ -124,10 +136,13 @@ async function LabaPerOrder({ dari, sampai }: { dari: string; sampai: string }) 
                     </span>
                   </td>
                   <td className="px-3 text-right">{rupiah(r.tagihan)}</td>
-                  <td className="px-3 text-right text-muted">{rupiah(r.biaya_bahan)}</td>
-                  <td className="px-3 text-right text-muted">{rupiah(r.biaya_maklun)}</td>
+                  <td className="px-3 text-right text-muted">
+                    {rupiah(Number(r.hpp) - Number(r.biaya_lain))}
+                    <span className="block text-xs text-faint">{r.pakai_hpp ? 'HPP per pcs' : 'bahan + maklun'}</span>
+                  </td>
                   <td className="px-3 text-right text-muted">{rupiah(r.biaya_lain)}</td>
                   <td className="px-3 text-right text-muted">{rupiah(r.pengeluaran)}</td>
+                  <td className="px-3 text-right text-muted">{Number(r.pcs_reject) > 0 ? `${r.pcs_reject} pcs` : '–'}</td>
                   <td className="pl-3 text-right font-semibold">
                     <Uang nilai={r.laba} nada="otomatis" />
                   </td>

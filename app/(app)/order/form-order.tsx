@@ -9,7 +9,7 @@ import { rupiah } from '@/lib/format'
 import { simpanOrder } from './actions'
 
 export type BarisUkuran = { ukuran: string; qty: number; harga_satuan: number }
-export type ItemOrder = { key: string; nama_barang: string; warna: string; lengan: string; bahan: string; ukuran: BarisUkuran[] }
+export type ItemOrder = { key: string; nama_barang: string; warna: string; lengan: string; bahan: string; hpp_per_pcs: number; ukuran: BarisUkuran[] }
 export type DataOrder = {
   id?: string
   kode: string
@@ -26,13 +26,14 @@ type Customer = { id: string; nama: string; kota: string | null }
 
 const kunci = () => Math.random().toString(36).slice(2)
 
-function itemKosong(): ItemOrder {
+function itemKosong(hppStandar: Record<string, number>): ItemOrder {
   return {
     key: kunci(),
     nama_barang: '',
     warna: '',
     lengan: 'pendek',
     bahan: '',
+    hpp_per_pcs: hppStandar.pendek ?? 0,
     ukuran: UKURAN_STANDAR.map((u) => ({ ukuran: u, qty: 0, harga_satuan: 0 })),
   }
 }
@@ -43,15 +44,17 @@ export function FormOrder({
   hargaTerakhir,
   jumlahPerKota,
   daftarBahan,
+  hppStandar,
 }: {
   awal: DataOrder
   customers: Customer[]
   hargaTerakhir: Record<string, Record<string, number>>
   jumlahPerKota: Record<string, number>
   daftarBahan: string[]
+  hppStandar: Record<string, number>
 }) {
   const [hasil, aksi] = useActionState(simpanOrder, null)
-  const [d, setD] = useState<DataOrder>(() => (awal.items.length ? awal : { ...awal, items: [itemKosong()] }))
+  const [d, setD] = useState<DataOrder>(() => (awal.items.length ? awal : { ...awal, items: [itemKosong(hppStandar)] }))
   const [baru, setBaru] = useState({ nama: '', kota: '', no_wa: '' })
   const [kodeDisentuh, setKodeDisentuh] = useState(Boolean(awal.id))
 
@@ -81,12 +84,14 @@ export function FormOrder({
   const ringkas = useMemo(() => {
     let pcs = 0
     let tagihan = 0
+    let hpp = 0
     for (const it of d.items)
       for (const r of it.ukuran) {
         pcs += r.qty
         tagihan += r.qty * r.harga_satuan
+        hpp += r.qty * it.hpp_per_pcs
       }
-    return { pcs, tagihan }
+    return { pcs, tagihan, hpp, adaHpp: d.items.some((it) => it.hpp_per_pcs > 0) }
   }, [d.items])
 
   const payload = JSON.stringify({
@@ -167,7 +172,7 @@ export function FormOrder({
             ))}
           </Select>
         </Field>
-        <Field label="Biaya maklun per pcs" htmlFor="maklun" hint="Dikalikan otomatis dengan total pcs.">
+        <Field label="Biaya maklun per pcs" htmlFor="maklun" hint="Hanya dipakai kalau HPP per pcs belum diisi (HPP sudah termasuk jahit).">
           <InputRupiah id="maklun" value={d.biaya_maklun_per_pcs} onNilai={(v) => set('biaya_maklun_per_pcs', v)} />
         </Field>
         <Field label="Catatan" htmlFor="catatan" className="sm:col-span-2">
@@ -184,6 +189,8 @@ export function FormOrder({
       {d.items.map((it, i) => {
         const pcs = it.ukuran.reduce((a, r) => a + r.qty, 0)
         const sub = it.ukuran.reduce((a, r) => a + r.qty * r.harga_satuan, 0)
+        const hppItem = pcs * it.hpp_per_pcs
+        const standar = hppStandar[it.lengan] ?? 0
         return (
           <section key={it.key} className="panel p-4 sm:p-5" aria-labelledby={`item-${it.key}`}>
             <div className="mb-4 flex items-center justify-between gap-3">
@@ -225,7 +232,17 @@ export function FormOrder({
                 <Input id={`w-${it.key}`} placeholder="mis. Hitam" value={it.warna} onChange={(e) => setItem(i, { warna: e.target.value })} />
               </Field>
               <Field label="Lengan" htmlFor={`l-${it.key}`}>
-                <Select id={`l-${it.key}`} value={it.lengan} onChange={(e) => setItem(i, { lengan: e.target.value })}>
+                <Select
+                  id={`l-${it.key}`}
+                  value={it.lengan}
+                  onChange={(e) => {
+                    const lama = hppStandar[it.lengan] ?? 0
+                    const baru = hppStandar[e.target.value] ?? 0
+                    // HPP ikut lengan, kecuali sudah diubah manual
+                    const ikut = !it.hpp_per_pcs || it.hpp_per_pcs === lama
+                    setItem(i, { lengan: e.target.value, ...(ikut && baru ? { hpp_per_pcs: baru } : {}) })
+                  }}
+                >
                   {LENGAN.map((l) => (
                     <option key={l.value} value={l.value}>
                       {l.label}
@@ -242,6 +259,22 @@ export function FormOrder({
                   onChange={(e) => setItem(i, { bahan: e.target.value })}
                   onBlur={() => isiHargaTerakhir(i)}
                 />
+              </Field>
+              <Field
+                label="HPP per pcs"
+                htmlFor={`hpp-${it.key}`}
+                className="sm:col-span-2"
+                hint={
+                  !it.hpp_per_pcs && standar ? (
+                    <button type="button" className="font-semibold text-indigo hover:underline" onClick={() => setItem(i, { hpp_per_pcs: standar })}>
+                      Pakai HPP standar {rupiah(standar)}
+                    </button>
+                  ) : (
+                    'Kain + rib + jahit. Terisi dari HPP standar di Pengaturan, bisa diubah.'
+                  )
+                }
+              >
+                <InputRupiah id={`hpp-${it.key}`} value={it.hpp_per_pcs} onNilai={(v) => setItem(i, { hpp_per_pcs: v })} />
               </Field>
               <SamakanHarga onTerapkan={(h) => setItem(i, { ukuran: it.ukuran.map((r) => ({ ...r, harga_satuan: h })) })} />
             </div>
@@ -304,18 +337,30 @@ export function FormOrder({
               </button>
             </div>
 
-            <p className="mt-3 flex justify-end gap-6 border-t border-line pt-3 text-sm">
+            <div className="mt-3 flex flex-wrap justify-end gap-x-6 gap-y-1 border-t border-line pt-3 text-sm">
               <span>
                 <span className="text-muted">Total </span>
                 <span className="angka font-semibold">{pcs}</span> <span className="text-muted">pcs</span>
               </span>
               <span className="angka font-semibold">{rupiah(sub)}</span>
-            </p>
+              {it.hpp_per_pcs > 0 && (
+                <>
+                  <span className="angka">
+                    <span className="text-muted">HPP </span>
+                    {rupiah(hppItem)}
+                  </span>
+                  <span className={`angka font-semibold ${sub - hppItem < 0 ? 'text-keluar' : 'text-masuk'}`}>
+                    <span className="font-normal text-muted">Untung kotor </span>
+                    {rupiah(sub - hppItem)}
+                  </span>
+                </>
+              )}
+            </div>
           </section>
         )
       })}
 
-      <button type="button" className={kelasTombol('kedua', 'self-start')} onClick={() => setD((x) => ({ ...x, items: [...x.items, itemKosong()] }))}>
+      <button type="button" className={kelasTombol('kedua', 'self-start')} onClick={() => setD((x) => ({ ...x, items: [...x.items, itemKosong(hppStandar)] }))}>
         <Plus size={18} aria-hidden /> Tambah item
       </button>
 
@@ -327,6 +372,12 @@ export function FormOrder({
             <span className="angka">{ringkas.pcs}</span> pcs
           </p>
           <p className="angka text-lg font-bold">{rupiah(ringkas.tagihan)}</p>
+          {ringkas.adaHpp && (
+            <p className="angka text-xs text-muted">
+              HPP {rupiah(ringkas.hpp)} · untung kotor{' '}
+              <span className={ringkas.tagihan - ringkas.hpp < 0 ? 'font-semibold text-keluar' : 'font-semibold text-masuk'}>{rupiah(ringkas.tagihan - ringkas.hpp)}</span>
+            </p>
+          )}
         </div>
         <TombolKirim>{awal.id ? 'Simpan perubahan' : 'Simpan order'}</TombolKirim>
       </div>

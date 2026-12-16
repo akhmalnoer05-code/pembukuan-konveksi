@@ -11,7 +11,7 @@ export default async function UbahOrder({ params }: { params: Promise<{ id: stri
   const { supabase } = await wajibPemilik()
   const [{ data: o }, { data: items }, k] = await Promise.all([
     supabase.from('orders').select('*').eq('id', id).maybeSingle(),
-    supabase.from('order_items').select('id, nama_barang, warna, lengan, bahan, urutan').eq('order_id', id).order('urutan'),
+    supabase.from('order_items').select('id, nama_barang, warna, lengan, bahan, urutan, hpp_per_pcs').eq('order_id', id).order('urutan'),
     konteksFormOrder(supabase),
   ])
   if (!o) notFound()
@@ -39,6 +39,7 @@ export default async function UbahOrder({ params }: { params: Promise<{ id: stri
             warna: it.warna ?? '',
             lengan: it.lengan,
             bahan: it.bahan ?? '',
+            hpp_per_pcs: Number(it.hpp_per_pcs ?? 0),
             ukuran: (sizes ?? [])
               .filter((s) => s.item_id === it.id)
               .map((s) => ({ ukuran: s.ukuran, qty: Number(s.qty), harga_satuan: Number(s.harga_satuan) })),

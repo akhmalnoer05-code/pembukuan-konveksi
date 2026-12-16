@@ -133,3 +133,51 @@ export async function tandaiInvoiceTerkirim(orderId: string): Promise<Hasil> {
   revalidatePath(`/order/${orderId}`)
   return { ok: true }
 }
+
+const JENIS_REJECT = ['sisa', 'rusak', 'reject'] as const
+
+export async function tambahReject(orderId: string, _: Hasil, fd: FormData): Promise<Hasil> {
+  const { supabase } = await sesi()
+  const jenis = String(fd.get('jenis') ?? '')
+  const qty = Number(String(fd.get('qty') ?? '').replace(/[^\d]/g, '') || 0)
+  if (!JENIS_REJECT.includes(jenis as (typeof JENIS_REJECT)[number])) return { ok: false, pesan: 'Pilih jenisnya: sisa, rusak, atau reject.' }
+  if (qty <= 0) return { ok: false, pesan: 'Isi jumlah pcs, minimal 1.' }
+  const { error } = await supabase.from('order_rejects').insert({
+    order_id: orderId,
+    jenis,
+    qty,
+    tgl: String(fd.get('tgl') ?? '') || undefined,
+    nama_barang: String(fd.get('nama_barang') ?? '').trim() || null,
+    ukuran: String(fd.get('ukuran') ?? '').trim().toUpperCase() || null,
+    catatan: String(fd.get('catatan') ?? '').trim() || null,
+  })
+  if (error) return { ok: false, pesan: pesanGalat(error) }
+  revalidatePath(`/order/${orderId}`)
+  return { ok: true, pesan: `${qty} pcs ${jenis} dicatat.` }
+}
+
+export async function hapusReject(orderId: string, id: string): Promise<Hasil> {
+  const { supabase } = await sesi()
+  const { error } = await supabase.from('order_rejects').delete().eq('id', id)
+  if (error) return { ok: false, pesan: pesanGalat(error) }
+  revalidatePath(`/order/${orderId}`)
+  return { ok: true }
+}
+
+/** Isi HPP per pcs yang masih kosong di order ini dengan HPP standar sesuai lengan. */
+export async function isiHppStandar(orderId: string): Promise<Hasil> {
+  const { supabase, pemilik } = await sesi()
+  if (!pemilik) return { ok: false, pesan: 'Hanya pemilik yang bisa mengubah HPP.' }
+  const { data: p } = await supabase.from('pengaturan').select('hpp_pendek, hpp_panjang, hpp_tanpa').eq('id', 1).maybeSingle()
+  const standar: Record<string, number> = { pendek: Number(p?.hpp_pendek ?? 0), panjang: Number(p?.hpp_panjang ?? 0), tanpa: Number(p?.hpp_tanpa ?? 0) }
+  if (!Object.values(standar).some(Boolean)) return { ok: false, pesan: 'HPP standar belum diisi. Isi dulu di Pengaturan.' }
+  for (const [lengan, nilai] of Object.entries(standar)) {
+    if (!nilai) continue
+    const { error } = await supabase.from('order_items').update({ hpp_per_pcs: nilai }).eq('order_id', orderId).eq('lengan', lengan).is('hpp_per_pcs', null)
+    if (error) return { ok: false, pesan: pesanGalat(error) }
+  }
+  revalidatePath(`/order/${orderId}`)
+  revalidatePath('/laporan')
+  revalidatePath('/')
+  return { ok: true, pesan: 'HPP standar dipakai untuk order ini.' }
+}

@@ -2,11 +2,12 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 /** Data pendukung formulir order: daftar customer, harga terakhir, nomor urut kode, daftar bahan. */
 export async function konteksFormOrder(supabase: SupabaseClient) {
-  const [cust, harga, kode, lots] = await Promise.all([
+  const [cust, harga, kode, lots, peng] = await Promise.all([
     supabase.from('customers').select('id, nama, kota').order('nama'),
     supabase.from('v_harga_terakhir').select('nama_barang, bahan, ukuran, harga_satuan').limit(2000),
     supabase.from('orders').select('kode').limit(5000),
     supabase.from('material_lots').select('bahan').limit(2000),
+    supabase.from('pengaturan').select('hpp_pendek, hpp_panjang, hpp_tanpa').eq('id', 1).maybeSingle(),
   ])
 
   const hargaTerakhir: Record<string, Record<string, number>> = {}
@@ -32,5 +33,10 @@ export async function konteksFormOrder(supabase: SupabaseClient) {
     hargaTerakhir,
     jumlahPerKota,
     daftarBahan: [...bahan].sort(),
+    hppStandar: {
+      pendek: Number(peng.data?.hpp_pendek ?? 0),
+      panjang: Number(peng.data?.hpp_panjang ?? 0),
+      tanpa: Number(peng.data?.hpp_tanpa ?? 0),
+    } as Record<string, number>,
   }
 }

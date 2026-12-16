@@ -6,8 +6,8 @@ import { angka, rupiah, tanggalPendek } from '@/lib/format'
 import { labelDari, JENIS_BAYAR, LENGAN, METODE_BAYAR } from '@/lib/konstanta'
 import { Bagian, Judul, Kosong, Lencana, Ringkas, StatusOrder, Tab, TombolLink, Uang } from '@/components/ui'
 import { TombolHapus } from '@/components/form'
-import { hapusBiaya, hapusOrder, hapusPembayaran, hapusPemakaian } from '../actions'
-import { FormBayar, FormBiaya, FormPakaiBahan, PilihStatus } from './komponen'
+import { hapusBiaya, hapusOrder, hapusPembayaran, hapusPemakaian, hapusReject } from '../actions'
+import { FormBayar, FormBiaya, FormPakaiBahan, FormReject, PilihStatus, TombolHppStandar } from './komponen'
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -35,6 +35,7 @@ export default async function DetailOrder({
     { kunci: 'bahan', label: 'Bahan' },
     ...(pemilik ? [{ kunci: 'biaya', label: 'Biaya produksi' }] : []),
     { kunci: 'pengeluaran', label: 'Pengeluaran' },
+    { kunci: 'reject', label: 'Sisa & reject' },
     ...(pemilik ? [{ kunci: 'pembayaran', label: 'Pembayaran' }, { kunci: 'laba', label: 'Laba' }] : []),
   ]
   const tab = tabs.some((t) => t.kunci === sp.tab) ? sp.tab! : 'rincian'
@@ -100,8 +101,9 @@ export default async function DetailOrder({
       {tab === 'bahan' && <Bahan orderId={id} pemilik={pemilik} />}
       {tab === 'biaya' && pemilik && <Biaya orderId={id} pcs={Number(o.total_pcs)} maklun={Number(order?.biaya_maklun_per_pcs ?? 0)} />}
       {tab === 'pengeluaran' && <Pengeluaran orderId={id} />}
+      {tab === 'reject' && <Reject orderId={id} pemilik={pemilik} />}
       {tab === 'pembayaran' && pemilik && <Pembayaran orderId={id} sisa={Number(o.sisa)} />}
-      {tab === 'laba' && pemilik && laba && <Laba l={laba} maklun={Number(order?.biaya_maklun_per_pcs ?? 0)} />}
+      {tab === 'laba' && pemilik && laba && <Laba orderId={id} l={laba} maklun={Number(order?.biaya_maklun_per_pcs ?? 0)} />}
 
       {pemilik && tab === 'rincian' && (
         <div className="mt-8 flex justify-end">
@@ -371,17 +373,140 @@ async function Pembayaran({ orderId, sisa }: { orderId: string; sisa: number }) 
   )
 }
 
-function Laba({ l, maklun }: { l: Record<string, number | string>; maklun: number }) {
-  const baris: { label: string; nilai: number; ket?: string; kurang?: boolean; tebal?: boolean }[] = [
-    { label: 'Tagihan ke customer', nilai: Number(l.tagihan), tebal: true },
-    { label: 'Bahan terpakai', nilai: Number(l.biaya_bahan), kurang: true, ket: 'dari stok yang dicatat di tab Bahan' },
-    { label: 'Maklun', nilai: Number(l.biaya_maklun), kurang: true, ket: `${rupiah(maklun)} × ${angka(l.total_pcs)} pcs` },
-    { label: 'Biaya produksi lain', nilai: Number(l.biaya_lain), kurang: true },
-    { label: 'Pengeluaran operasional', nilai: Number(l.pengeluaran), kurang: true, ket: 'bensin, ongkir, dll.' },
-  ]
-  const lb = Number(l.laba)
+const LABEL_REJECT: Record<string, string> = { reject: 'Reject', rusak: 'Rusak', sisa: 'Sisa' }
+
+async function Reject({ orderId, pemilik }: { orderId: string; pemilik: boolean }) {
+  const { supabase, user } = await sesi()
+  const [{ data: rows }, { data: items }] = await Promise.all([
+    supabase.from('order_rejects').select('*').eq('order_id', orderId).order('tgl', { ascending: false }).order('created_at', { ascending: false }),
+    supabase.from('order_items').select('id, nama_barang').eq('order_id', orderId).order('urutan'),
+  ])
+  const ids = (items ?? []).map((i) => i.id)
+  const { data: sizes } = ids.length
+    ? await supabase.from('order_item_sizes').select('item_id, ukuran, qty, urutan').in('item_id', ids).gt('qty', 0).order('urutan')
+    : { data: [] }
+  const barang = (items ?? []).map((it) => ({ nama: it.nama_barang, ukuran: (sizes ?? []).filter((s) => s.item_id === it.id).map((s) => s.ukuran) }))
+  const total = (j?: string) => (rows ?? []).filter((r) => !j || r.jenis === j).reduce((a, r) => a + Number(r.qty), 0)
+
   return (
-    <Bagian judul="Perhitungan laba">
+    <div className="flex flex-col gap-4">
+      <Ringkas
+        items={[
+          { label: 'Reject', nilai: `${angka(total('reject'))} pcs` },
+          { label: 'Rusak', nilai: `${angka(total('rusak'))} pcs` },
+          { label: 'Sisa', nilai: `${angka(total('sisa'))} pcs` },
+          { label: 'Total', nilai: `${angka(total())} pcs` },
+        ]}
+      />
+      <Bagian judul="Catat barang sisa, rusak, atau reject">
+        <p className="mb-3 text-sm text-muted">Tidak masuk tagihan customer dan tidak mengubah laba. Hanya pencatatan per order supaya jelas berapa yang tidak terkirim.</p>
+        <FormReject orderId={orderId} barang={barang} />
+      </Bagian>
+      <Bagian judul="Riwayat">
+        {(rows ?? []).length === 0 ? (
+          <p className="text-sm text-muted">Belum ada barang sisa, rusak, atau reject untuk order ini.</p>
+        ) : (
+          <ul className="divide-y divide-line">
+            {(rows ?? []).map((r) => (
+              <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                <div className="min-w-0">
+                  <p className="flex flex-wrap items-center gap-2 font-medium">
+                    <Lencana nada={r.jenis === 'sisa' ? 'netral' : 'keluar'}>{LABEL_REJECT[r.jenis] ?? r.jenis}</Lencana>
+                    {[r.nama_barang, r.ukuran].filter(Boolean).join(' · ') || 'Tidak spesifik'}
+                  </p>
+                  <p className="truncate text-sm text-muted">
+                    {tanggalPendek(r.tgl)}
+                    {r.catatan ? ` · ${r.catatan}` : ''}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="angka font-semibold">{angka(r.qty)} pcs</span>
+                  {(pemilik || r.created_by === user.id) && <TombolHapus kecil aksi={hapusReject.bind(null, orderId, r.id)} konfirmasi="Hapus catatan ini?" />}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Bagian>
+    </div>
+  )
+}
+
+async function Laba({ orderId, l: data, maklun }: { orderId: string; l: Record<string, number | string | boolean>; maklun: number }) {
+  const { supabase } = await sesi()
+  const l = data as Record<string, number | string>
+  const pakaiHpp = data.pakai_hpp === true
+  const lb = Number(l.laba)
+  const pcsReject = Number(l.pcs_reject ?? 0)
+
+  let baris: { label: string; nilai: number; ket?: string; kurang?: boolean; tebal?: boolean }[]
+  let ajakan: React.ReactNode = null
+
+  if (pakaiHpp) {
+    const { data: items } = await supabase.from('order_items').select('id, nama_barang, hpp_per_pcs').eq('order_id', orderId).order('urutan')
+    const ids = (items ?? []).map((i) => i.id)
+    const { data: sizes } = ids.length ? await supabase.from('order_item_sizes').select('item_id, qty').in('item_id', ids) : { data: [] }
+    const rincianHpp = (items ?? [])
+      .map((it) => ({ ...it, pcs: (sizes ?? []).filter((s) => s.item_id === it.id).reduce((a, s) => a + Number(s.qty), 0) }))
+      .filter((it) => it.pcs > 0)
+    baris = [
+      { label: 'Pendapatan (pcs × harga)', nilai: Number(l.tagihan), tebal: true, ket: `${angka(l.total_pcs)} pcs` },
+      ...rincianHpp.map((it) => ({
+        label: `HPP ${it.nama_barang}`,
+        nilai: it.pcs * Number(it.hpp_per_pcs ?? 0),
+        kurang: true,
+        ket: it.hpp_per_pcs ? `${angka(it.pcs)} pcs × ${rupiah(it.hpp_per_pcs)}` : 'HPP belum diisi, dihitung Rp0',
+      })),
+      { label: 'Biaya produksi lain', nilai: Number(l.biaya_lain), kurang: true, ket: 'sablon, bordir, dll. dari tab Biaya produksi' },
+      { label: 'Pengeluaran operasional', nilai: Number(l.pengeluaran), kurang: true, ket: 'bensin, ongkir, dll.' },
+    ]
+  } else {
+    const { data: p } = await supabase.from('pengaturan').select('hpp_pendek, hpp_panjang, hpp_tanpa').eq('id', 1).maybeSingle()
+    const adaStandar = Boolean(p?.hpp_pendek || p?.hpp_panjang || p?.hpp_tanpa)
+    baris = [
+      { label: 'Tagihan ke customer', nilai: Number(l.tagihan), tebal: true },
+      { label: 'Bahan terpakai', nilai: Number(l.biaya_bahan), kurang: true, ket: 'dari stok yang dicatat di tab Bahan' },
+      { label: 'Maklun', nilai: Number(l.biaya_maklun), kurang: true, ket: `${rupiah(maklun)} × ${angka(l.total_pcs)} pcs` },
+      { label: 'Biaya produksi lain', nilai: Number(l.biaya_lain), kurang: true },
+      { label: 'Pengeluaran operasional', nilai: Number(l.pengeluaran), kurang: true, ket: 'bensin, ongkir, dll.' },
+    ]
+    ajakan = (
+      <div className="mb-4 flex flex-col gap-3 rounded-[12px] bg-indigo-soft/60 p-4">
+        <p className="text-sm">
+          Order ini belum punya <span className="font-semibold">HPP per pcs</span>, jadi laba masih dihitung dari bahan yang dicatat terpakai + maklun.
+          Isi HPP supaya laba langsung jelas walaupun berat rol tidak pasti.
+        </p>
+        {adaStandar ? (
+          <TombolHppStandar orderId={orderId} label="Pakai HPP standar untuk order ini" />
+        ) : (
+          <Link href="/pengaturan" className="self-start text-sm font-semibold text-indigo hover:underline">
+            Isi HPP standar di Pengaturan
+          </Link>
+        )}
+        <Link href={`/order/${orderId}/edit`} className="self-start text-sm font-semibold text-indigo hover:underline">
+          Atau isi HPP per barang lewat Ubah order
+        </Link>
+      </div>
+    )
+  }
+
+  return (
+    <Bagian
+      judul="Perhitungan laba"
+      aksi={
+        pakaiHpp ? (
+          <Link href={`/order/${orderId}/edit`} className="text-sm font-semibold text-indigo hover:underline">
+            Ubah HPP
+          </Link>
+        ) : undefined
+      }
+    >
+      {ajakan}
+      {pakaiHpp && Number(l.item_tanpa_hpp) > 0 && (
+        <p className="mb-3 rounded-[10px] bg-waspada-soft px-3 py-2 text-sm text-waspada">
+          {angka(l.item_tanpa_hpp)} barang belum ada HPP-nya dan dihitung Rp0. Isi lewat Ubah order.
+        </p>
+      )}
       <dl className="angka">
         {baris.map((b) => (
           <div key={b.label} className="flex items-baseline justify-between gap-3 border-b border-line py-2.5">
@@ -397,7 +522,26 @@ function Laba({ l, maklun }: { l: Record<string, number | string>; maklun: numbe
           <dd className={`text-xl font-bold ${lb < 0 ? 'text-keluar' : 'text-masuk'}`}>{rupiah(lb)}</dd>
         </div>
       </dl>
-      <p className="mt-3 text-xs text-muted">HPP (bahan + maklun + biaya produksi lain): {rupiah(l.hpp)}</p>
+      <div className="mt-3 flex flex-col gap-1 text-xs text-muted">
+        {pakaiHpp ? (
+          <>
+            <p>HPP total (HPP × pcs + biaya produksi lain): {rupiah(l.hpp)}</p>
+            {Number(l.biaya_bahan_maklun) > 0 && (
+              <p>Pembanding: bahan yang dicatat terpakai + maklun = {rupiah(l.biaya_bahan_maklun)} (tidak dipakai di laba karena sudah termasuk HPP).</p>
+            )}
+          </>
+        ) : (
+          <p>HPP (bahan + maklun + biaya produksi lain): {rupiah(l.hpp)}</p>
+        )}
+        {pcsReject > 0 && (
+          <p>
+            Barang sisa/rusak/reject: {angka(pcsReject)} pcs, dicatat saja dan tidak mengurangi laba.{' '}
+            <Link href={`/order/${orderId}?tab=reject`} className="font-semibold text-indigo hover:underline">
+              Lihat
+            </Link>
+          </p>
+        )}
+      </div>
     </Bagian>
   )
 }

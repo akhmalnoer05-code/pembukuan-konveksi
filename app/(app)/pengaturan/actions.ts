@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { sesi, wajibPemilik } from '@/lib/auth'
 import { createAdminClient } from '@/lib/supabase/server'
 import { pesanGalat, type Hasil } from '@/lib/hasil'
+import { parseRupiah } from '@/lib/format'
 
 const KOLOM = ['nama_usaha', 'alamat', 'no_wa', 'email', 'bank', 'no_rekening', 'atas_nama', 'catatan_invoice', 'logo_path', 'penandatangan', 'ttd_path'] as const
 
@@ -19,6 +20,19 @@ export async function simpanUsaha(_: Hasil, fd: FormData): Promise<Hasil> {
   if (error) return { ok: false, pesan: pesanGalat(error) }
   revalidatePath('/', 'layout')
   return { ok: true, pesan: 'Data usaha disimpan. Invoice memakai data ini.' }
+}
+
+export async function simpanHpp(_: Hasil, fd: FormData): Promise<Hasil> {
+  const { supabase } = await wajibPemilik()
+  const n = (k: string) => parseRupiah(String(fd.get(k) ?? '')) || null
+  const { error } = await supabase
+    .from('pengaturan')
+    .update({ hpp_pendek: n('hpp_pendek'), hpp_panjang: n('hpp_panjang'), hpp_tanpa: n('hpp_tanpa') })
+    .eq('id', 1)
+  if (error) return { ok: false, pesan: pesanGalat(error) }
+  revalidatePath('/pengaturan')
+  revalidatePath('/order', 'layout')
+  return { ok: true, pesan: 'HPP standar disimpan. Order baru otomatis memakai angka ini; order lama tidak berubah.' }
 }
 
 export async function ubahPengguna(id: string, patch: { peran?: 'pemilik' | 'staf'; aktif?: boolean }): Promise<Hasil> {
