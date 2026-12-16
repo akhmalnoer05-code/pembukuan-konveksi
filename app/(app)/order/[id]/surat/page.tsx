@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation'
 import { wajibPemilik } from '@/lib/auth'
 import { hariIni } from '@/lib/format'
-import { urlLogo } from '@/lib/logo'
+import { logoUsaha, urlLogo } from '@/lib/logo'
 import type { DataInvoice } from '@/components/invoice'
 import { AturSurat } from './atur'
 
@@ -15,5 +15,5 @@ export default async function HalamanSurat({ params }: { params: Promise<{ id: s
   const { data } = await supabase.rpc('invoice_publik', { p_token: inv.token })
   if (!data) notFound()
   const d = data as DataInvoice
-  return <AturSurat orderId={id} d={d} logoUrl={urlLogo(supabase, d.usaha.logo_path)} ttdUrl={urlLogo(supabase, d.usaha.ttd_path)} hariIni={hariIni()} />
+  return <AturSurat orderId={id} d={d} logoUrl={logoUsaha(supabase, d.usaha.logo_path)} ttdUrl={urlLogo(supabase, d.usaha.ttd_path)} hariIni={hariIni()} />
 }

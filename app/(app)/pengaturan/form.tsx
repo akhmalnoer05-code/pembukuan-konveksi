@@ -72,6 +72,7 @@ function PilihGambar({
 export function FormUsaha({ u, logoUrl, ttdUrl }: { u: Usaha; logoUrl: string | null; ttdUrl: string | null }) {
   const [hasil, aksi] = useActionState<Hasil, FormData>(simpanUsaha, null)
   const [logo, setLogo] = useState<Gambar>({ path: u.logo_path, url: logoUrl })
+  const ubahLogo = (g: Gambar) => setLogo(g.path ? g : { path: null, url: '/logo-relayone.png' })
   const [ttd, setTtd] = useState<Gambar>({ path: u.ttd_path, url: ttdUrl })
 
   const v = (k: string) => u[k] ?? ''
@@ -108,10 +109,10 @@ export function FormUsaha({ u, logoUrl, ttdUrl }: { u: Usaha; logoUrl: string | 
           label="Logo (tampil di invoice)"
           awalan="logo"
           nilai={logo}
-          ubah={setLogo}
-          kosong="Hapus logo"
+          ubah={ubahLogo}
+          kosong="Pakai logo bawaan"
           tinggi="h-16"
-          catatan="Logo baru tersimpan setelah kamu menekan Simpan data usaha."
+          catatan="Kalau tidak diunggah, invoice dan surat memakai logo RelayOne bawaan. Logo baru tersimpan setelah kamu menekan Simpan data usaha."
         />
       </div>
       <Field label="Nama penanda tangan invoice" htmlFor="penandatangan" hint="Tampil di bawah tanda tangan, setelah “Hormat kami”.">

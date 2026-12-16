@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { createAnonClient } from '@/lib/supabase/server'
 import { LembarInvoice, type DataInvoice } from '@/components/invoice'
-import { urlLogo } from '@/lib/logo'
+import { logoUsaha, urlLogo } from '@/lib/logo'
 import { TombolCetak } from './cetak'
 
 export const metadata: Metadata = { title: 'Invoice', robots: { index: false, follow: false } }
@@ -14,7 +14,7 @@ export default async function InvoicePublik({ params }: { params: Promise<{ toke
   const { data } = await supabase.rpc('invoice_publik', { p_token: token })
   if (!data) notFound()
   const d = data as DataInvoice
-  const logoUrl = urlLogo(supabase, d.usaha.logo_path)
+  const logoUrl = logoUsaha(supabase, d.usaha.logo_path)
   const ttdUrl = urlLogo(supabase, d.usaha.ttd_path)
   return (
     <main className="min-h-dvh px-3 py-6 sm:py-10">
