@@ -1,10 +1,23 @@
 import { rupiah, tanggalPendek } from '@/lib/format'
 import { JENIS_BAYAR, LENGAN, METODE_BAYAR, labelDari } from '@/lib/konstanta'
+import { SloganDokumen } from './slogan'
 
 export type DataInvoice = {
   invoice: { nomor: string; tgl_terbit: string }
-  order: { kode: string; tgl_order: string; total_pcs: number; tagihan: number; dibayar: number; sisa: number }
-  customer: { nama: string | null; kota: string | null; alamat: string | null; no_wa: string | null }
+  order: {
+    kode: string
+    tgl_order: string
+    total_pcs: number
+    tagihan: number
+    dibayar: number
+    sisa: number
+  }
+  customer: {
+    nama: string | null
+    kota: string | null
+    alamat: string | null
+    no_wa: string | null
+  }
   usaha: {
     nama_usaha: string
     alamat: string | null
@@ -18,7 +31,13 @@ export type DataInvoice = {
     penandatangan?: string | null
     ttd_path?: string | null
   }
-  items: { nama_barang: string; warna: string | null; lengan: string; bahan: string | null; ukuran: { ukuran: string; qty: number; harga_satuan: number }[] }[]
+  items: {
+    nama_barang: string
+    warna: string | null
+    lengan: string
+    bahan: string | null
+    ukuran: { ukuran: string; qty: number; harga_satuan: number }[]
+  }[]
   payments: { tgl: string; nominal: number; jenis: string; metode: string }[]
 }
 
@@ -100,54 +119,57 @@ export function LembarInvoice({ d, logoUrl, ttdUrl }: { d: DataInvoice; logoUrl?
         ))}
       </table>
 
-      <section className="mt-5 flex flex-col gap-6 sm:flex-row sm:justify-between">
-        <div className="text-sm sm:max-w-[45%]">
-          {d.usaha.no_rekening && (
-            <>
-              <p className="text-muted">Pembayaran transfer ke</p>
-              <p className="font-semibold">
-                {d.usaha.bank} {d.usaha.no_rekening}
-              </p>
-              {d.usaha.atas_nama && <p>a.n. {d.usaha.atas_nama}</p>}
-            </>
-          )}
-          {d.usaha.catatan_invoice && <p className="mt-3 text-muted">{d.usaha.catatan_invoice}</p>}
-        </div>
-        <dl className="angka w-full text-sm sm:w-72">
-          <div className="flex justify-between py-1">
-            <dt className="text-muted">Total ({d.order.total_pcs} pcs)</dt>
-            <dd className="font-semibold">{rupiah(d.order.tagihan)}</dd>
+      <div className="break-inside-avoid">
+        <section className="mt-5 flex flex-col gap-6 sm:flex-row sm:justify-between">
+          <div className="text-sm sm:max-w-[45%]">
+            {d.usaha.no_rekening && (
+              <>
+                <p className="text-muted">Pembayaran transfer ke</p>
+                <p className="font-semibold">
+                  {d.usaha.bank} {d.usaha.no_rekening}
+                </p>
+                {d.usaha.atas_nama && <p>a.n. {d.usaha.atas_nama}</p>}
+              </>
+            )}
+            {d.usaha.catatan_invoice && <p className="mt-3 text-muted">{d.usaha.catatan_invoice}</p>}
           </div>
-          {d.payments.map((p, i) => (
-            <div key={i} className="flex justify-between py-1">
-              <dt className="text-muted">
-                {labelDari(JENIS_BAYAR, p.jenis)} {tanggalPendek(p.tgl)} ({labelDari(METODE_BAYAR, p.metode)})
-              </dt>
-              <dd>−{rupiah(p.nominal)}</dd>
+          <dl className="angka w-full text-sm sm:w-72">
+            <div className="flex justify-between py-1">
+              <dt className="text-muted">Total ({d.order.total_pcs} pcs)</dt>
+              <dd className="font-semibold">{rupiah(d.order.tagihan)}</dd>
             </div>
-          ))}
-          <div className="mt-1 flex justify-between border-t border-line-strong pt-2 text-base">
-            <dt className="font-bold">Sisa tagihan</dt>
-            <dd className="font-bold">{rupiah(Math.max(0, Number(d.order.sisa)))}</dd>
-          </div>
-        </dl>
-      </section>
-
-      {(d.usaha.penandatangan || ttdUrl) && (
-        <section className="mt-10 flex justify-end break-inside-avoid">
-          <div className="w-56 text-center text-sm">
-            <p>Hormat kami,</p>
-            <div className="flex h-28 items-center justify-center">
-              {ttdUrl && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={ttdUrl} alt={`Tanda tangan ${d.usaha.penandatangan ?? ''}`} className="max-h-28 w-auto object-contain" />
-              )}
+            {d.payments.map((p, i) => (
+              <div key={i} className="flex justify-between py-1">
+                <dt className="text-muted">
+                  {labelDari(JENIS_BAYAR, p.jenis)} {tanggalPendek(p.tgl)} ({labelDari(METODE_BAYAR, p.metode)})
+                </dt>
+                <dd>−{rupiah(p.nominal)}</dd>
+              </div>
+            ))}
+            <div className="mt-1 flex justify-between border-t border-line-strong pt-2 text-base">
+              <dt className="font-bold">Sisa tagihan</dt>
+              <dd className="font-bold">{rupiah(Math.max(0, Number(d.order.sisa)))}</dd>
             </div>
-            <p className="border-t border-ink pt-1 font-semibold">{d.usaha.penandatangan ?? d.usaha.nama_usaha}</p>
-            <p className="text-muted">{d.usaha.nama_usaha}</p>
-          </div>
+          </dl>
         </section>
-      )}
+
+        {(d.usaha.penandatangan || ttdUrl) && (
+          <section className="mt-10 flex justify-end break-inside-avoid">
+            <div className="w-56 text-center text-sm">
+              <p>Hormat kami,</p>
+              <div className="flex h-28 items-center justify-center">
+                {ttdUrl && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={ttdUrl} alt={`Tanda tangan ${d.usaha.penandatangan ?? ''}`} className="max-h-28 w-auto object-contain" />
+                )}
+              </div>
+              <p className="border-t border-ink pt-1 font-semibold">{d.usaha.penandatangan ?? d.usaha.nama_usaha}</p>
+              <p className="text-muted">{d.usaha.nama_usaha}</p>
+            </div>
+          </section>
+        )}
+        <SloganDokumen logoUrl={logoUrl} className="mt-10" />
+      </div>
     </article>
   )
 }
