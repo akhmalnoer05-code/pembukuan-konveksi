@@ -13,7 +13,7 @@ export default async function HalamanMasuk({ searchParams }: { searchParams: Pro
         <div className="rounded-[18px] bg-surface/92 p-6 shadow-[0_24px_60px_-20px_rgb(10_14_28/0.6)] ring-1 ring-white/40 backdrop-blur-md">
           <div className="mb-5 flex flex-col items-center text-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-relayone.png" alt="" width={640} height={326} className="mb-2 h-14 w-auto" />
+            <img src="/logo-relayone.png" alt="" width={800} height={398} className="mb-2 h-14 w-auto" />
             <h1 className="text-2xl font-bold tracking-[-0.015em]">RelayOne</h1>
             <p className="text-sm text-muted">Masuk untuk mencatat order dan pengeluaran.</p>
           </div>

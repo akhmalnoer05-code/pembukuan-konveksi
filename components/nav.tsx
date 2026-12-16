@@ -55,10 +55,14 @@ export function Navigasi({
     <>
       {/* Desktop: kolom navigasi */}
       <aside className="no-print fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-line bg-panel lg:flex">
-        <div className="px-5 pt-6 pb-5">
-          <p className="text-xs font-medium text-muted">Pembukuan</p>
-          <p className="truncate text-lg font-bold tracking-[-0.01em]">{namaUsaha}</p>
-        </div>
+        <Link href="/" className="flex items-center gap-3 px-5 pt-6 pb-5">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo-relayone.png" alt="" width={800} height={398} className="h-8 w-auto shrink-0" />
+          <span className="min-w-0">
+            <span className="block text-xs font-medium text-muted">Pembukuan</span>
+            <span className="block truncate text-lg leading-tight font-bold tracking-[-0.01em]">{namaUsaha}</span>
+          </span>
+        </Link>
         <div className="px-3">
           <Link
             href="/pengeluaran/baru"
@@ -101,7 +105,11 @@ export function Navigasi({
 
       {/* HP: bilah atas */}
       <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-ground/95 px-4 backdrop-blur-sm lg:hidden">
-        <p className="truncate text-base font-bold">{namaUsaha}</p>
+        <Link href="/" className="flex min-w-0 items-center gap-2.5">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo-relayone.png" alt="" width={800} height={398} className="h-6 w-auto shrink-0" />
+          <span className="truncate text-base font-bold">{namaUsaha}</span>
+        </Link>
       </header>
 
       {/* HP: navigasi bawah */}
