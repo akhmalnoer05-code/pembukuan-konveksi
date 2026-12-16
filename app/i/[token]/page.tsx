@@ -15,12 +15,13 @@ export default async function InvoicePublik({ params }: { params: Promise<{ toke
   if (!data) notFound()
   const d = data as DataInvoice
   const logoUrl = urlLogo(supabase, d.usaha.logo_path)
+  const ttdUrl = urlLogo(supabase, d.usaha.ttd_path)
   return (
     <main className="min-h-dvh px-3 py-6 sm:py-10">
       <div className="no-print mx-auto mb-4 flex max-w-[210mm] justify-end">
         <TombolCetak />
       </div>
-      <LembarInvoice d={d} logoUrl={logoUrl} />
+      <LembarInvoice d={d} logoUrl={logoUrl} ttdUrl={ttdUrl} />
     </main>
   )
 }

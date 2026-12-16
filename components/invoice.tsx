@@ -15,13 +15,15 @@ export type DataInvoice = {
     atas_nama: string | null
     logo_path: string | null
     catatan_invoice: string | null
+    penandatangan?: string | null
+    ttd_path?: string | null
   }
   items: { nama_barang: string; warna: string | null; lengan: string; bahan: string | null; ukuran: { ukuran: string; qty: number; harga_satuan: number }[] }[]
   payments: { tgl: string; nominal: number; jenis: string; metode: string }[]
 }
 
 /** Lembar invoice. Dipakai di halaman internal dan link publik; dicetak sebagai PDF lewat dialog cetak browser. */
-export function LembarInvoice({ d, logoUrl }: { d: DataInvoice; logoUrl?: string | null }) {
+export function LembarInvoice({ d, logoUrl, ttdUrl }: { d: DataInvoice; logoUrl?: string | null; ttdUrl?: string | null }) {
   const lunas = Number(d.order.sisa) <= 0 && Number(d.order.tagihan) > 0
   return (
     <article className="mx-auto w-full max-w-[210mm] bg-white p-5 text-[0.9375rem] text-ink ring-1 ring-line sm:p-10 print:p-0 print:ring-0">
@@ -130,6 +132,22 @@ export function LembarInvoice({ d, logoUrl }: { d: DataInvoice; logoUrl?: string
           </div>
         </dl>
       </section>
+
+      {(d.usaha.penandatangan || ttdUrl) && (
+        <section className="mt-10 flex justify-end break-inside-avoid">
+          <div className="w-56 text-center text-sm">
+            <p>Hormat kami,</p>
+            <div className="flex h-28 items-center justify-center">
+              {ttdUrl && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={ttdUrl} alt={`Tanda tangan ${d.usaha.penandatangan ?? ''}`} className="max-h-28 w-auto object-contain" />
+              )}
+            </div>
+            <p className="border-t border-ink pt-1 font-semibold">{d.usaha.penandatangan ?? d.usaha.nama_usaha}</p>
+            <p className="text-muted">{d.usaha.nama_usaha}</p>
+          </div>
+        </section>
+      )}
     </article>
   )
 }

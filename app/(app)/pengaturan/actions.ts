@@ -5,7 +5,7 @@ import { sesi, wajibPemilik } from '@/lib/auth'
 import { createAdminClient } from '@/lib/supabase/server'
 import { pesanGalat, type Hasil } from '@/lib/hasil'
 
-const KOLOM = ['nama_usaha', 'alamat', 'no_wa', 'email', 'bank', 'no_rekening', 'atas_nama', 'catatan_invoice', 'logo_path'] as const
+const KOLOM = ['nama_usaha', 'alamat', 'no_wa', 'email', 'bank', 'no_rekening', 'atas_nama', 'catatan_invoice', 'logo_path', 'penandatangan', 'ttd_path'] as const
 
 export async function simpanUsaha(_: Hasil, fd: FormData): Promise<Hasil> {
   const { supabase } = await wajibPemilik()

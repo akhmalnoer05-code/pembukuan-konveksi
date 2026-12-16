@@ -22,6 +22,7 @@ export default async function HalamanInvoice({ params }: { params: Promise<{ id:
   const origin = `${h.get('x-forwarded-proto') ?? 'https'}://${h.get('x-forwarded-host') ?? h.get('host')}`
   const link = `${origin}/i/${inv.token}`
   const logoUrl = urlLogo(supabase, d.usaha.logo_path)
+  const ttdUrl = urlLogo(supabase, d.usaha.ttd_path)
 
   const sisa = Math.max(0, Number(d.order.sisa))
   const pesan = [
@@ -43,7 +44,7 @@ export default async function HalamanInvoice({ params }: { params: Promise<{ id:
         <Judul kembali={`/order/${id}`} judul={`Invoice ${d.invoice.nomor}`} sub="Isinya ikut berubah setiap ada pembayaran baru." />
         <AksiInvoice orderId={id} link={link} waUrl={waUrl} adaNomor={Boolean(wa)} terakhirDikirim={inv.terakhir_dikirim} />
       </div>
-      <LembarInvoice d={d} logoUrl={logoUrl} />
+      <LembarInvoice d={d} logoUrl={logoUrl} ttdUrl={ttdUrl} />
     </>
   )
 }

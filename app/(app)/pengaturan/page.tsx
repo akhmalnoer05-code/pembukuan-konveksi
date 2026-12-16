@@ -12,6 +12,7 @@ export default async function Pengaturan() {
     pemilik ? supabase.from('profiles').select('id, nama, email, peran, aktif').order('created_at') : Promise.resolve({ data: [] }),
   ])
   const logoUrl = urlLogo(supabase, usaha?.logo_path)
+  const ttdUrl = urlLogo(supabase, usaha?.ttd_path)
 
   return (
     <>
@@ -19,7 +20,7 @@ export default async function Pengaturan() {
       <div className="flex flex-col gap-4">
         {pemilik && usaha && (
           <Bagian judul="Data usaha">
-            <FormUsaha u={usaha} logoUrl={logoUrl} />
+            <FormUsaha u={usaha} logoUrl={logoUrl} ttdUrl={ttdUrl} />
           </Bagian>
         )}
         {pemilik && (

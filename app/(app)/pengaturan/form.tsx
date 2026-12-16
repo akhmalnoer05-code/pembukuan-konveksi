@@ -10,27 +10,75 @@ import { gantiPassword, simpanUsaha, tambahPengguna, ubahPengguna } from './acti
 
 type Usaha = Record<string, string | null>
 
-export function FormUsaha({ u, logoUrl }: { u: Usaha; logoUrl: string | null }) {
-  const [hasil, aksi] = useActionState<Hasil, FormData>(simpanUsaha, null)
-  const [logo, setLogo] = useState<{ path: string | null; url: string | null }>({ path: u.logo_path, url: logoUrl })
-  const [unggah, setUnggah] = useState<'diam' | 'jalan' | 'galat'>('diam')
+type Gambar = { path: string | null; url: string | null }
 
-  async function pilihLogo(f?: File) {
+/** Unggah gambar ke bucket "logo" (publik). Path baru baru tersimpan saat formulir disimpan. */
+function PilihGambar({
+  label,
+  awalan,
+  nilai,
+  ubah,
+  kosong,
+  tinggi,
+  catatan,
+}: {
+  label: string
+  awalan: string
+  nilai: Gambar
+  ubah: (g: Gambar) => void
+  kosong: string
+  tinggi: string
+  catatan: string
+}) {
+  const [unggah, setUnggah] = useState<'diam' | 'jalan' | 'galat'>('diam')
+  async function pilih(f?: File) {
     if (!f) return
     setUnggah('jalan')
     const ext = (f.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z]/g, '') || 'png'
-    const path = `logo-${Date.now()}.${ext}`
+    const path = `${awalan}-${Date.now()}.${ext}`
     const sb = createClient()
     const { error } = await sb.storage.from('logo').upload(path, f, { contentType: f.type, upsert: true })
     if (error) return setUnggah('galat')
-    setLogo({ path, url: sb.storage.from('logo').getPublicUrl(path).data.publicUrl })
+    ubah({ path, url: sb.storage.from('logo').getPublicUrl(path).data.publicUrl })
     setUnggah('diam')
   }
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span className="text-sm font-semibold">{label}</span>
+      <div className="flex flex-wrap items-center gap-3">
+        {nilai.url ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={nilai.url} alt={label} className={`${tinggi} w-auto max-w-48 rounded-md bg-surface object-contain p-1 ring-1 ring-line`} />
+        ) : (
+          <span className={`flex ${tinggi} w-24 items-center justify-center rounded-md bg-ground text-xs text-muted ring-1 ring-line`}>Belum ada</span>
+        )}
+        <label className={kelasTombol('kedua')}>
+          {unggah === 'jalan' ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Upload size={16} aria-hidden />}
+          Pilih gambar
+          <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="sr-only" onChange={(e) => pilih(e.target.files?.[0])} />
+        </label>
+        {nilai.path && (
+          <button type="button" className={kelasTombol('polos')} onClick={() => ubah({ path: null, url: null })}>
+            {kosong}
+          </button>
+        )}
+      </div>
+      {unggah === 'galat' && <p className="text-xs font-medium text-keluar">Gagal mengunggah gambar. Coba gambar lain.</p>}
+      <p className="text-xs text-muted">{catatan}</p>
+    </div>
+  )
+}
+
+export function FormUsaha({ u, logoUrl, ttdUrl }: { u: Usaha; logoUrl: string | null; ttdUrl: string | null }) {
+  const [hasil, aksi] = useActionState<Hasil, FormData>(simpanUsaha, null)
+  const [logo, setLogo] = useState<Gambar>({ path: u.logo_path, url: logoUrl })
+  const [ttd, setTtd] = useState<Gambar>({ path: u.ttd_path, url: ttdUrl })
 
   const v = (k: string) => u[k] ?? ''
   return (
     <Formulir aksi={aksi} className="grid gap-4 sm:grid-cols-2">
       <input type="hidden" name="logo_path" value={logo.path ?? ''} />
+      <input type="hidden" name="ttd_path" value={ttd.path ?? ''} />
       <Field label="Nama usaha" htmlFor="nama_usaha" className="sm:col-span-2">
         <Input id="nama_usaha" name="nama_usaha" required defaultValue={v('nama_usaha')} />
       </Field>
@@ -55,29 +103,29 @@ export function FormUsaha({ u, logoUrl }: { u: Usaha; logoUrl: string | null }) 
       <Field label="Catatan di bawah invoice" htmlFor="catatan_invoice">
         <Input id="catatan_invoice" name="catatan_invoice" defaultValue={v('catatan_invoice')} />
       </Field>
-      <div className="flex flex-col gap-1.5 sm:col-span-2">
-        <span className="text-sm font-semibold">Logo (tampil di invoice)</span>
-        <div className="flex items-center gap-3">
-          {logo.url ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={logo.url} alt="Logo usaha" className="h-16 w-auto max-w-48 rounded-md bg-surface object-contain p-1 ring-1 ring-line" />
-          ) : (
-            <span className="flex size-16 items-center justify-center rounded-md bg-ground text-xs text-muted ring-1 ring-line">Belum ada</span>
-          )}
-          <label className={kelasTombol('kedua')}>
-            {unggah === 'jalan' ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Upload size={16} aria-hidden />}
-            Pilih gambar
-            <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="sr-only" onChange={(e) => pilihLogo(e.target.files?.[0])} />
-          </label>
-          {logo.path && (
-            <button type="button" className={kelasTombol('polos')} onClick={() => setLogo({ path: null, url: null })}>
-              Hapus logo
-            </button>
-          )}
-        </div>
-        {unggah === 'galat' && <p className="text-xs font-medium text-keluar">Gagal mengunggah logo. Coba gambar lain.</p>}
-        <p className="text-xs text-muted">Logo baru tersimpan setelah kamu menekan Simpan data usaha.</p>
+      <div className="sm:col-span-2">
+        <PilihGambar
+          label="Logo (tampil di invoice)"
+          awalan="logo"
+          nilai={logo}
+          ubah={setLogo}
+          kosong="Hapus logo"
+          tinggi="h-16"
+          catatan="Logo baru tersimpan setelah kamu menekan Simpan data usaha."
+        />
       </div>
+      <Field label="Nama penanda tangan invoice" htmlFor="penandatangan" hint="Tampil di bawah tanda tangan, setelah “Hormat kami”.">
+        <Input id="penandatangan" name="penandatangan" placeholder="mis. Akhmal Noer Shobah" defaultValue={v('penandatangan')} />
+      </Field>
+      <PilihGambar
+        label="Tanda tangan"
+        awalan="ttd"
+        nilai={ttd}
+        ubah={setTtd}
+        kosong="Hapus tanda tangan"
+        tinggi="h-20"
+        catatan="Paling rapi pakai PNG berlatar transparan. Tersimpan setelah kamu menekan Simpan data usaha."
+      />
       <div className="flex flex-col gap-2 sm:col-span-2">
         <PesanHasil hasil={hasil} />
         <TombolKirim className="sm:self-start">Simpan data usaha</TombolKirim>
