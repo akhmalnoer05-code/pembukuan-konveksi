@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { sesi } from '@/lib/auth'
 import { pesanGalat, type Hasil } from '@/lib/hasil'
+import { angka, parseDesimal, parseRupiah } from '@/lib/format'
 
 export async function simpanPembelian(_: Hasil, fd: FormData): Promise<Hasil> {
   const { supabase } = await sesi()
@@ -46,4 +47,35 @@ export async function hapusPembelian(id: string): Promise<Hasil> {
   revalidatePath('/barang-masuk')
   revalidatePath('/stok')
   redirect('/barang-masuk')
+}
+
+/** Ubah berat/jumlah dan harga satu baris bahan. Laba order yang memakai bahan ini ikut dihitung ulang. */
+export async function ubahBahan(purchaseId: string, lotId: string, _: Hasil, fd: FormData): Promise<Hasil> {
+  const { supabase } = await sesi()
+  const jumlah = parseDesimal(String(fd.get('jumlah_awal') ?? ''))
+  const harga = parseRupiah(String(fd.get('harga') ?? ''))
+  if (!jumlah || jumlah <= 0) return { ok: false, pesan: 'Isi berat atau jumlah, lebih dari 0.' }
+  const { data: lot } = await supabase.from('v_stok').select('terpakai, satuan').eq('id', lotId).maybeSingle()
+  if (!lot) return { ok: false, pesan: 'Bahan tidak ditemukan.' }
+  if (jumlah < Number(lot.terpakai))
+    return { ok: false, pesan: `Sudah terpakai ${angka(lot.terpakai)} ${lot.satuan} di order, jadi tidak bisa lebih kecil dari itu.` }
+  const { data: diubah, error } = await supabase
+    .from('material_lots')
+    .update({
+      jumlah_awal: jumlah,
+      harga,
+      warna: String(fd.get('warna') ?? '').trim() || null,
+      label: String(fd.get('label') ?? '').trim() || null,
+    })
+    .eq('id', lotId)
+    .select('id')
+  if (error) return { ok: false, pesan: pesanGalat(error) }
+  if (!diubah?.length) return { ok: false, pesan: 'Kamu tidak punya akses untuk mengubah bahan ini.' }
+  revalidatePath(`/barang-masuk/${purchaseId}`)
+  revalidatePath('/barang-masuk')
+  revalidatePath('/stok')
+  revalidatePath('/order', 'layout')
+  revalidatePath('/laporan')
+  revalidatePath('/')
+  return { ok: true, pesan: 'Bahan diperbarui. Stok dan laba order yang memakainya ikut dihitung ulang.' }
 }

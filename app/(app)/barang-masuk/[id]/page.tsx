@@ -1,10 +1,11 @@
 import { notFound } from 'next/navigation'
 import { sesi } from '@/lib/auth'
-import { angka, rupiah, tanggalPendek } from '@/lib/format'
-import { Bagian, Judul, Lencana, Ringkas, Uang } from '@/components/ui'
+import { tanggalPendek } from '@/lib/format'
+import { Bagian, Judul, Ringkas, Uang } from '@/components/ui'
 import { TombolHapus } from '@/components/form'
 import { hapusPembelian } from '../actions'
 import { TombolStatusBayar } from './status'
+import { BarisBahan } from './baris-bahan'
 
 export const metadata = { title: 'Nota barang masuk' }
 
@@ -36,20 +37,12 @@ export default async function DetailBarangMasuk({ params }: { params: Promise<{ 
         />
       </div>
       <Bagian judul="Isi nota">
+        {bolehUbah && (
+          <p className="mb-1 text-sm text-muted">Harga atau berat salah, atau rol baru ditimbang? Klik Ubah di barisnya. Laba order yang memakai bahan itu ikut dihitung ulang.</p>
+        )}
         <ul className="divide-y divide-line">
           {(lots ?? []).map((l) => (
-            <li key={l.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-              <div>
-                <p className="font-medium">{[l.bahan, l.warna, l.label].filter(Boolean).join(' · ')}</p>
-                <p className="angka text-sm text-muted">
-                  {angka(l.jumlah_awal)} {l.satuan} · {rupiah(l.harga_per_satuan)}/{l.satuan} · sisa {angka(l.sisa)} {l.satuan}
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                {Number(l.terpakai) > 0 && <Lencana>terpakai {angka(l.terpakai)}</Lencana>}
-                <Uang nilai={l.harga} className="font-semibold" />
-              </div>
-            </li>
+            <BarisBahan key={l.id} purchaseId={id} l={l} bolehUbah={bolehUbah} />
           ))}
         </ul>
       </Bagian>
