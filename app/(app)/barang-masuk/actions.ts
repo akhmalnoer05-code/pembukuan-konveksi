@@ -18,6 +18,11 @@ export async function simpanPembelian(_: Hasil, fd: FormData): Promise<Hasil> {
   if (error) return { ok: false, pesan: pesanGalat(error) }
   revalidatePath('/barang-masuk')
   revalidatePath('/stok')
+  const order = String(fd.get('kembali_order') ?? '')
+  if (/^[0-9a-f-]{36}$/i.test(order)) {
+    revalidatePath(`/order/${order}`)
+    redirect(`/order/${order}?tab=bahan&baru=1`)
+  }
   redirect(`/barang-masuk/${data}`)
 }
 

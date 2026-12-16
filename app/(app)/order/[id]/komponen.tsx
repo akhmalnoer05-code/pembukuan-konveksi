@@ -57,7 +57,12 @@ export function FormPakaiBahan({ orderId, stok }: { orderId: string; stok: Lot[]
   }, [hasil])
 
   if (stok.length === 0)
-    return <p className="text-sm text-muted">Stok bahan kosong. Catat dulu di Barang masuk, lalu kembali ke sini.</p>
+    return (
+      <p className="text-sm text-muted">
+        Stok bahan kosong. Kalau ada tambahan kain atau rib untuk order ini, klik <span className="font-semibold text-ink">Catat bahan baru</span>{' '}
+        di kanan atas, simpan notanya, lalu kamu kembali ke sini untuk memakainya.
+      </p>
+    )
 
   return (
     <Formulir aksi={aksi} className="grid gap-3 sm:grid-cols-[2fr_1fr_1fr_auto] sm:items-end">

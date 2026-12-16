@@ -14,7 +14,15 @@ type Baris = { key: string; jenis: string; bahan: string; warna: string; label: 
 const k = () => Math.random().toString(36).slice(2)
 const barisBaru = (b?: Partial<Baris>): Baris => ({ key: k(), jenis: 'kain', bahan: '', warna: '', label: 'Rol 1', satuan: 'kg', jumlah: '', harga: 0, ...b })
 
-export function FormBarangMasuk({ suppliers, daftarBahan }: { suppliers: { id: string; nama: string }[]; daftarBahan: string[] }) {
+export function FormBarangMasuk({
+  suppliers,
+  daftarBahan,
+  kembaliOrder,
+}: {
+  suppliers: { id: string; nama: string }[]
+  daftarBahan: string[]
+  kembaliOrder?: string
+}) {
   const [hasil, aksi] = useActionState<Hasil, FormData>(simpanPembelian, null)
   const [supplierId, setSupplierId] = useState('')
   const [supplierBaru, setSupplierBaru] = useState({ nama: '', jenis: 'kain' })
@@ -41,6 +49,7 @@ export function FormBarangMasuk({ suppliers, daftarBahan }: { suppliers: { id: s
   return (
     <Formulir aksi={aksi} className="flex flex-col gap-5">
       <input type="hidden" name="payload" value={payload} />
+      {kembaliOrder && <input type="hidden" name="kembali_order" value={kembaliOrder} />}
       <datalist id="bahan-list">
         {daftarBahan.map((b) => (
           <option key={b} value={b} />

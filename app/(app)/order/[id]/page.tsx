@@ -21,7 +21,7 @@ export default async function DetailOrder({
   searchParams,
 }: {
   params: Promise<{ id: string }>
-  searchParams: Promise<{ tab?: string }>
+  searchParams: Promise<{ tab?: string; baru?: string }>
 }) {
   const { id } = await params
   const sp = await searchParams
@@ -98,7 +98,7 @@ export default async function DetailOrder({
       <Tab aktif={tab} items={tabs.map((t) => ({ ...t, href: `/order/${id}?tab=${t.kunci}` }))} />
 
       {tab === 'rincian' && <Rincian orderId={id} catatan={order?.catatan} pemilik={pemilik} />}
-      {tab === 'bahan' && <Bahan orderId={id} pemilik={pemilik} />}
+      {tab === 'bahan' && <Bahan orderId={id} pemilik={pemilik} baru={sp.baru === '1'} />}
       {tab === 'biaya' && pemilik && <Biaya orderId={id} pcs={Number(o.total_pcs)} maklun={Number(order?.biaya_maklun_per_pcs ?? 0)} />}
       {tab === 'pengeluaran' && <Pengeluaran orderId={id} />}
       {tab === 'reject' && <Reject orderId={id} pemilik={pemilik} />}
@@ -188,7 +188,7 @@ async function Rincian({ orderId, catatan, pemilik }: { orderId: string; catatan
   )
 }
 
-async function Bahan({ orderId, pemilik }: { orderId: string; pemilik: boolean }) {
+async function Bahan({ orderId, pemilik, baru }: { orderId: string; pemilik: boolean; baru: boolean }) {
   const { supabase, user } = await sesi()
   const [{ data: pakai }, { data: stok }] = await Promise.all([
     supabase.from('v_pemakaian').select('*').eq('order_id', orderId).order('tgl', { ascending: false }),
@@ -200,7 +200,19 @@ async function Bahan({ orderId, pemilik }: { orderId: string; pemilik: boolean }
 
   return (
     <div className="flex flex-col gap-4">
-      <Bagian judul="Pakai bahan dari stok">
+      {baru && (
+        <p role="status" className="rounded-[12px] bg-masuk-soft px-4 py-3 text-sm font-medium text-masuk">
+          Bahan baru masuk ke stok. Pilih di bawah lalu isi berapa yang dipakai untuk order ini.
+        </p>
+      )}
+      <Bagian
+        judul="Pakai bahan dari stok"
+        aksi={
+          <TombolLink href={`/barang-masuk/baru?order=${orderId}`} varian="polos" className="min-h-11 px-3 text-sm">
+            <Plus size={16} aria-hidden /> Catat bahan baru
+          </TombolLink>
+        }
+      >
         <FormPakaiBahan orderId={orderId} stok={(stok ?? []).map((s) => ({ ...s, sisa: Number(s.sisa) }))} />
       </Bagian>
       <Bagian judul="Bahan terpakai" aksi={pemilik ? <span className="text-sm text-muted">Nilai {rupiah(total)}</span> : undefined}>
