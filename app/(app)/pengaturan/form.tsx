@@ -9,7 +9,8 @@ import { InputRupiah, PesanHasil, TombolKirim, Formulir } from '@/components/for
 import type { Hasil } from '@/lib/hasil'
 import { hapusPenandatangan, jadikanBawaan, tambahPenandatangan, ubahPenandatangan } from './actions-penanda'
 import { gantiPassword, resetTemplate, simpanHpp, simpanTemplate, simpanUsaha, tambahPengguna, ubahPengguna } from './actions'
-import { KODE_ISIAN, type TemplateDokumen } from '@/lib/template-dokumen'
+import { KODE_ISIAN, pecahPoin, type TemplateDokumen } from '@/lib/template-dokumen'
+import { EditorPoin } from '@/components/editor-poin'
 
 type Usaha = Record<string, string | null>
 
@@ -258,9 +259,11 @@ export function FormTemplate({ t }: { t: TemplateDokumen }) {
         <Field label="Kalimat pembuka faktur" htmlFor="faktur_pembuka" className="sm:col-span-2">
           <Input id="faktur_pembuka" name="faktur_pembuka" defaultValue={t.faktur_pembuka} />
         </Field>
-        <Field label="Poin kesepakatan" htmlFor="faktur_poin" className="sm:col-span-2" hint="Satu poin per baris. Rincian barang tampil di bawah poin pertama.">
-          <Textarea id="faktur_poin" name="faktur_poin" rows={9} defaultValue={t.faktur_poin} className="text-sm leading-relaxed" />
-        </Field>
+        <div className="flex flex-col gap-1.5 sm:col-span-2">
+          <span className="text-sm font-semibold">Poin kesepakatan faktur</span>
+          <span className="text-xs text-muted">Klik kotaknya untuk mengubah. Rincian barang tampil di bawah poin pertama. Jangan lupa tekan Simpan template.</span>
+          <EditorPoin name="faktur_poin" awal={pecahPoin(t.faktur_poin)} />
+        </div>
         <Field label="Kalimat penutup faktur" htmlFor="faktur_penutup" className="sm:col-span-2">
           <Textarea id="faktur_penutup" name="faktur_penutup" rows={3} defaultValue={t.faktur_penutup} />
         </Field>

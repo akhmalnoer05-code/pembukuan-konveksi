@@ -33,9 +33,11 @@ export default async function Pengaturan() {
           </Bagian>
         )}
         {pemilik && usaha && (
-          <Bagian judul="Template invoice & faktur">
-            <FormTemplate t={gabungTemplate(usaha.template_dokumen)} />
-          </Bagian>
+          <div id="template" className="scroll-mt-6">
+            <Bagian judul="Template invoice & faktur">
+              <FormTemplate t={gabungTemplate(usaha.template_dokumen)} />
+            </Bagian>
+          </div>
         )}
         {pemilik && usaha && (
           <Bagian judul="HPP standar per pcs">

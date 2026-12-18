@@ -1,7 +1,8 @@
 'use client'
 
+import Link from 'next/link'
 import { useState } from 'react'
-import { Download } from 'lucide-react'
+import { Download, Pencil } from 'lucide-react'
 import { Field, Input, Judul, Textarea, kelasTombol } from '@/components/ui'
 import { LembarSurat, type OpsiSurat } from '@/components/faktur-kesepakatan'
 import { PilihPenanda } from '@/components/pilih-penanda'
@@ -35,6 +36,11 @@ export function AturSurat({
         <Judul
           kembali={`/order/${orderId}`}
           judul="Faktur & kesepakatan pembayaran"
+          aksi={
+            <Link href="/pengaturan#template" className={kelasTombol('kedua')}>
+              <Pencil size={16} aria-hidden /> Ubah poin & teks faktur
+            </Link>
+          }
           sub="Faktur yang ditandatangani kamu dan customer di atas meterai, berisi kesepakatan sisa pembayaran dan batas waktunya. Isinya ikut data order dan pembayaran terbaru."
         />
         <section className="panel mb-5 grid gap-4 p-4 sm:grid-cols-3 sm:p-5">
@@ -50,7 +56,20 @@ export function AturSurat({
           <Field label="Tanggal faktur" htmlFor="tgl-surat">
             <Input id="tgl-surat" type="date" value={o.tglSurat} onChange={(e) => set('tglSurat', e.target.value || hariIni)} />
           </Field>
-          <Field label="Ketentuan tambahan (opsional)" htmlFor="catatan" className="sm:col-span-2" hint="Masuk sebagai poin terakhir pernyataan.">
+          <Field
+            label="Ketentuan tambahan khusus faktur ini (opsional)"
+            htmlFor="catatan"
+            className="sm:col-span-2"
+            hint={
+              <>
+                Masuk sebagai poin terakhir faktur ini saja. Untuk mengubah poin 1, 2, 3, dst. di semua faktur,{' '}
+                <Link href="/pengaturan#template" className="font-semibold text-indigo hover:underline">
+                  ubah template faktur
+                </Link>
+                .
+              </>
+            }
+          >
             <Textarea
               id="catatan"
               rows={2}
