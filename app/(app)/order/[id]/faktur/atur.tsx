@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { Download } from 'lucide-react'
 import { Field, Input, Judul, Textarea, kelasTombol } from '@/components/ui'
-import { LembarSurat, type OpsiSurat } from '@/components/surat-utang'
+import { LembarSurat, type OpsiSurat } from '@/components/faktur-kesepakatan'
 import { SkalaKertas } from '@/components/skala-kertas'
 import type { DataInvoice } from '@/components/invoice'
 import { rupiah } from '@/lib/format'
@@ -24,15 +24,15 @@ export function AturSurat({
   const [o, setO] = useState<OpsiSurat>({ tglSurat: hariIni, tempat: '', jatuhTempo: '', rincian: true, catatan: '' })
   const set = <K extends keyof OpsiSurat>(k: K, v: OpsiSurat[K]) => setO((x) => ({ ...x, [k]: v }))
   const sisa = Math.max(0, Number(d.order.sisa))
-  const namaFile = `Surat pengakuan utang ${d.order.kode} ${d.customer.nama ?? ''}`.trim()
+  const namaFile = `Faktur ${d.order.kode} ${d.customer.nama ?? ''}`.trim()
 
   return (
     <>
       <div className="no-print">
         <Judul
           kembali={`/order/${orderId}`}
-          judul="Surat pengakuan utang"
-          sub="Ditandatangani kamu dan customer di atas meterai, sebagai bukti tertulis sisa utang. Isinya ikut data order dan pembayaran terbaru."
+          judul="Faktur & kesepakatan pembayaran"
+          sub="Faktur yang ditandatangani kamu dan customer di atas meterai, berisi kesepakatan sisa pembayaran dan batas waktunya. Isinya ikut data order dan pembayaran terbaru."
         />
         <section className="panel mb-5 grid gap-4 p-4 sm:grid-cols-3 sm:p-5">
           <Field label="Batas pelunasan" htmlFor="jt" hint="Kosongkan kalau mau diisi tangan bersama customer.">
@@ -41,7 +41,7 @@ export function AturSurat({
           <Field label="Dibuat di (kota)" htmlFor="tempat" hint="Kosongkan untuk diisi tangan.">
             <Input id="tempat" placeholder="mis. Bandung" value={o.tempat} onChange={(e) => set('tempat', e.target.value)} />
           </Field>
-          <Field label="Tanggal surat" htmlFor="tgl-surat">
+          <Field label="Tanggal faktur" htmlFor="tgl-surat">
             <Input id="tgl-surat" type="date" value={o.tglSurat} onChange={(e) => set('tglSurat', e.target.value || hariIni)} />
           </Field>
           <Field label="Ketentuan tambahan (opsional)" htmlFor="catatan" className="sm:col-span-2" hint="Masuk sebagai poin terakhir pernyataan.">
@@ -73,7 +73,7 @@ export function AturSurat({
           </div>
           {sisa <= 0 && (
             <p className="rounded-[10px] bg-waspada-soft px-3 py-2 text-sm text-waspada sm:col-span-3">
-              Order ini sudah lunas, jadi sisa utang di surat tertulis {rupiah(0)}.
+              Order ini sudah lunas, jadi sisa pembayaran di faktur tertulis {rupiah(0)}.
             </p>
           )}
           <p className="text-xs text-muted sm:col-span-3">

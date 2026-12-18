@@ -112,7 +112,7 @@ export function FormUsaha({ u, logoUrl, ttdUrl }: { u: Usaha; logoUrl: string | 
           ubah={ubahLogo}
           kosong="Pakai logo bawaan"
           tinggi="h-16"
-          catatan="Kalau tidak diunggah, invoice dan surat memakai logo RelayOne bawaan. Logo baru tersimpan setelah kamu menekan Simpan data usaha."
+          catatan="Kalau tidak diunggah, invoice dan faktur memakai logo RelayOne bawaan. Logo baru tersimpan setelah kamu menekan Simpan data usaha."
         />
       </div>
       <Field label="Nama penanda tangan invoice" htmlFor="penandatangan" hint="Tampil di bawah tanda tangan, setelah “Hormat kami”.">

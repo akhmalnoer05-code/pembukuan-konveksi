@@ -5,9 +5,9 @@ import { logoUsaha, urlLogo } from '@/lib/logo'
 import type { DataInvoice } from '@/components/invoice'
 import { AturSurat } from './atur'
 
-export const metadata = { title: 'Surat pengakuan utang' }
+export const metadata = { title: 'Faktur & kesepakatan pembayaran' }
 
-export default async function HalamanSurat({ params }: { params: Promise<{ id: string }> }) {
+export default async function HalamanFaktur({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const { supabase } = await wajibPemilik()
   const { data: inv } = await supabase.from('invoices').select('token').eq('order_id', id).maybeSingle()

@@ -15,12 +15,12 @@ const Kosong = ({ lebar = 'w-56' }: { lebar?: string }) => (
   <span className={`inline-block ${lebar} max-w-full border-b border-dotted border-ink/60 align-bottom`}>&nbsp;</span>
 )
 
-/** Surat pengakuan utang: ditandatangani pemilik usaha (kiri) dan customer di atas meterai (kanan). */
+/** Faktur & kesepakatan pembayaran: ditandatangani pemilik usaha (kiri) dan customer di atas meterai (kanan). */
 export function LembarSurat({ d, logoUrl, ttdUrl, o }: { d: DataInvoice; logoUrl?: string | null; ttdUrl?: string | null; o: OpsiSurat }) {
   const total = Number(d.order.tagihan)
   const dibayar = Number(d.order.dibayar)
   const sisa = Math.max(0, Number(d.order.sisa))
-  const nomor = d.invoice.nomor.replace(/^INV/, 'SPU')
+  const nomor = d.invoice.nomor.replace(/^INV/, 'FKT')
   const penjual = d.usaha.penandatangan || d.usaha.atas_nama || d.usaha.nama_usaha
   const barang = d.items.map((it) => {
     const pcs = it.ukuran.reduce((a, u) => a + Number(u.qty), 0)
@@ -54,7 +54,7 @@ export function LembarSurat({ d, logoUrl, ttdUrl, o }: { d: DataInvoice; logoUrl
       </header>
 
       <div className="mt-6 text-center print:mt-3">
-        <h1 className="text-lg font-bold tracking-[0.02em] underline underline-offset-4">SURAT PENGAKUAN UTANG</h1>
+        <h1 className="text-lg font-bold tracking-[0.02em] underline underline-offset-4">FAKTUR &amp; KESEPAKATAN PEMBAYARAN</h1>
         <p className="text-sm">Nomor: {nomor}</p>
       </div>
 
@@ -85,7 +85,7 @@ export function LembarSurat({ d, logoUrl, ttdUrl, o }: { d: DataInvoice; logoUrl
         </p>
       </div>
 
-      <p className="mt-5 print:mt-3">Dengan ini Pihak Kedua menyatakan dengan sebenarnya bahwa:</p>
+      <p className="mt-5 print:mt-3">Dengan ini kedua pihak menyepakati hal-hal berikut:</p>
 
       <ol className="mt-2 list-decimal space-y-2 pl-9 print:mt-1 print:space-y-1">
         <li>
@@ -117,13 +117,13 @@ export function LembarSurat({ d, logoUrl, ttdUrl, o }: { d: DataInvoice; logoUrl
           )}
         </li>
         <li>
-          Sampai dengan surat ini dibuat, Pihak Kedua telah membayar sebesar <span className="angka">{rupiah(dibayar)}</span>
-          {d.payments.length > 0 && <> ({d.payments.map((p) => `${tanggalPendek(p.tgl)} ${rupiah(p.nominal)}`).join('; ')})</>}, sehingga Pihak Kedua{' '}
-          <span className="font-semibold">mengakui masih memiliki utang</span> kepada Pihak Pertama sebesar{' '}
+          Sampai dengan faktur ini dibuat, Pihak Kedua telah membayar sebesar <span className="angka">{rupiah(dibayar)}</span>
+          {d.payments.length > 0 && <> ({d.payments.map((p) => `${tanggalPendek(p.tgl)} ${rupiah(p.nominal)}`).join('; ')})</>}, sehingga{' '}
+          <span className="font-semibold">sisa pembayaran</span> yang masih perlu diselesaikan Pihak Kedua kepada Pihak Pertama adalah sebesar{' '}
           <span className="angka font-bold">{rupiah(sisa)}</span> (<i>{terbilang(sisa)} rupiah</i>).
         </li>
         <li>
-          Pihak Kedua sanggup melunasi utang tersebut paling lambat tanggal{' '}
+          Pihak Kedua bersedia menyelesaikan sisa pembayaran tersebut paling lambat tanggal{' '}
           {o.jatuhTempo ? <span className="font-semibold">{tanggalPanjang(o.jatuhTempo)}</span> : <Kosong lebar="w-48" />}
           {d.usaha.no_rekening ? (
             <>
@@ -135,16 +135,16 @@ export function LembarSurat({ d, logoUrl, ttdUrl, o }: { d: DataInvoice; logoUrl
           .
         </li>
         <li>
-          Apabila Pihak Kedua tidak melunasi utang sesuai waktu di atas, Pihak Kedua bersedia menyelesaikannya secara musyawarah, dan apabila tidak
-          tercapai kesepakatan, Pihak Kedua bersedia diselesaikan melalui jalur hukum yang berlaku.
+          Apabila terjadi keterlambatan pembayaran, kedua pihak sepakat menyelesaikannya secara musyawarah terlebih dahulu. Apabila tidak tercapai
+          kesepakatan, penyelesaian dilakukan sesuai ketentuan hukum yang berlaku di Indonesia.
         </li>
         {o.catatan.trim() && <li className="whitespace-pre-line">{o.catatan.trim()}</li>}
       </ol>
 
       <div className="break-inside-avoid">
         <p className="mt-4 print:mt-3">
-          Surat ini dibuat dengan sebenarnya, dalam keadaan sadar dan tanpa paksaan dari pihak mana pun, dibuat rangkap 2 (dua), dan masing-masing
-          pihak memegang satu.
+          Faktur dan kesepakatan ini dibuat serta disetujui bersama dalam keadaan sadar dan tanpa paksaan dari pihak mana pun, rangkap 2 (dua), dan
+          masing-masing pihak memegang satu.
         </p>
 
         <p className="mt-6 text-right print:mt-2">

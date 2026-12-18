@@ -75,8 +75,8 @@ export default async function DetailOrder({
               </TombolLink>
             )}
             {pemilik && (
-              <TombolLink href={`/order/${o.id}/surat`} varian="kedua">
-                <FileSignature size={16} aria-hidden /> Surat utang
+              <TombolLink href={`/order/${o.id}/faktur`} varian="kedua">
+                <FileSignature size={16} aria-hidden /> Faktur
               </TombolLink>
             )}
           </>
