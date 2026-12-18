@@ -7,6 +7,8 @@ import { LembarInvoice, type DataInvoice } from '@/components/invoice'
 import { SkalaKertas } from '@/components/skala-kertas'
 import { logoUsaha, urlLogo } from '@/lib/logo'
 import { AksiInvoice } from './aksi'
+import { PilihPenanda } from '@/components/pilih-penanda'
+import { ambilPenanda } from '@/lib/penanda'
 
 export const metadata = { title: 'Invoice' }
 
@@ -24,6 +26,7 @@ export default async function HalamanInvoice({ params }: { params: Promise<{ id:
   const link = `${origin}/i/${inv.token}`
   const logoUrl = logoUsaha(supabase, d.usaha.logo_path)
   const ttdUrl = urlLogo(supabase, d.usaha.ttd_path)
+  const penanda = await ambilPenanda(supabase)
 
   const sisa = Math.max(0, Number(d.order.sisa))
   const pesan = [
@@ -46,6 +49,9 @@ export default async function HalamanInvoice({ params }: { params: Promise<{ id:
       <div className="no-print">
         <Judul kembali={`/order/${id}`} judul={`Invoice ${d.invoice.nomor}`} sub="Isinya ikut berubah setiap ada pembayaran baru." />
         <AksiInvoice orderId={id} link={link} waUrl={waUrl} adaNomor={Boolean(wa)} terakhirDikirim={inv.terakhir_dikirim} />
+        <div className="mb-5 max-w-sm">
+          <PilihPenanda orderId={id} daftar={penanda.daftar} terpilih={d.order.penandatangan_id ?? null} namaBawaan={penanda.namaBawaan} />
+        </div>
       </div>
       <SkalaKertas>
         <LembarInvoice d={d} logoUrl={logoUrl} ttdUrl={ttdUrl} />

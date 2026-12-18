@@ -4,17 +4,20 @@ import { useState } from 'react'
 import { Download } from 'lucide-react'
 import { Field, Input, Judul, Textarea, kelasTombol } from '@/components/ui'
 import { LembarSurat, type OpsiSurat } from '@/components/faktur-kesepakatan'
+import { PilihPenanda } from '@/components/pilih-penanda'
 import { SkalaKertas } from '@/components/skala-kertas'
 import type { DataInvoice } from '@/components/invoice'
 import { rupiah } from '@/lib/format'
 
 export function AturSurat({
+  penanda,
   orderId,
   d,
   logoUrl,
   ttdUrl,
   hariIni,
 }: {
+  penanda: { daftar: { id: string; nama: string; jabatan: string | null }[]; namaBawaan: string | null }
   orderId: string
   d: DataInvoice
   logoUrl: string | null
@@ -41,6 +44,9 @@ export function AturSurat({
           <Field label="Dibuat di (kota)" htmlFor="tempat" hint="Kosongkan untuk diisi tangan.">
             <Input id="tempat" placeholder="mis. Bandung" value={o.tempat} onChange={(e) => set('tempat', e.target.value)} />
           </Field>
+          <div className="sm:col-span-3 sm:max-w-sm">
+            <PilihPenanda orderId={orderId} daftar={penanda.daftar} terpilih={d.order.penandatangan_id ?? null} namaBawaan={penanda.namaBawaan} />
+          </div>
           <Field label="Tanggal faktur" htmlFor="tgl-surat">
             <Input id="tgl-surat" type="date" value={o.tglSurat} onChange={(e) => set('tglSurat', e.target.value || hariIni)} />
           </Field>

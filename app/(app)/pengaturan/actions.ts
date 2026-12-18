@@ -5,8 +5,9 @@ import { sesi, wajibPemilik } from '@/lib/auth'
 import { createAdminClient } from '@/lib/supabase/server'
 import { pesanGalat, type Hasil } from '@/lib/hasil'
 import { parseRupiah } from '@/lib/format'
+import { TEMPLATE_BAWAAN, type TemplateDokumen } from '@/lib/template-dokumen'
 
-const KOLOM = ['nama_usaha', 'alamat', 'no_wa', 'email', 'bank', 'no_rekening', 'atas_nama', 'catatan_invoice', 'logo_path', 'penandatangan', 'ttd_path'] as const
+const KOLOM = ['nama_usaha', 'alamat', 'no_wa', 'email', 'bank', 'no_rekening', 'atas_nama', 'catatan_invoice', 'logo_path'] as const
 
 export async function simpanUsaha(_: Hasil, fd: FormData): Promise<Hasil> {
   const { supabase } = await wajibPemilik()
@@ -85,4 +86,31 @@ export async function ubahNamaSaya(_: Hasil, fd: FormData): Promise<Hasil> {
   if (error) return { ok: false, pesan: pesanGalat(error) }
   revalidatePath('/', 'layout')
   return { ok: true, pesan: 'Nama disimpan.' }
+}
+
+export async function simpanTemplate(_: Hasil, fd: FormData): Promise<Hasil> {
+  const { supabase } = await wajibPemilik()
+  const simpan: Record<string, string | boolean> = {}
+  for (const k of Object.keys(TEMPLATE_BAWAAN) as (keyof TemplateDokumen)[]) {
+    if (k === 'faktur_meterai') {
+      const v = fd.get(k) === 'on'
+      if (v !== TEMPLATE_BAWAAN.faktur_meterai) simpan[k] = v
+      continue
+    }
+    const v = String(fd.get(k) ?? '').replace(/\r\n/g, '\n').trim()
+    // simpan hanya yang berbeda dari bawaan, supaya perbaikan teks bawaan tetap ikut
+    if (v && v !== TEMPLATE_BAWAAN[k]) simpan[k] = v
+  }
+  const { error } = await supabase.from('pengaturan').update({ template_dokumen: simpan }).eq('id', 1)
+  if (error) return { ok: false, pesan: pesanGalat(error) }
+  revalidatePath('/', 'layout')
+  return { ok: true, pesan: 'Template disimpan. Invoice dan faktur langsung memakai teks baru.' }
+}
+
+export async function resetTemplate(): Promise<Hasil> {
+  const { supabase } = await wajibPemilik()
+  const { error } = await supabase.from('pengaturan').update({ template_dokumen: {} }).eq('id', 1)
+  if (error) return { ok: false, pesan: pesanGalat(error) }
+  revalidatePath('/', 'layout')
+  return { ok: true, pesan: 'Template dikembalikan ke bawaan.' }
 }

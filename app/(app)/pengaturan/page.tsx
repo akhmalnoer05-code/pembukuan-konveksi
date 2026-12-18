@@ -1,7 +1,8 @@
 import { sesi } from '@/lib/auth'
 import { logoUsaha, urlLogo } from '@/lib/logo'
 import { Bagian, Judul } from '@/components/ui'
-import { BarisPengguna, FormHpp, FormPassword, FormTambahPengguna, FormUsaha } from './form'
+import { BarisPengguna, DaftarPenanda, FormHpp, FormPassword, FormTambahPengguna, FormTemplate, FormUsaha } from './form'
+import { gabungTemplate } from '@/lib/template-dokumen'
 
 export const metadata = { title: 'Pengaturan' }
 
@@ -12,7 +13,7 @@ export default async function Pengaturan() {
     pemilik ? supabase.from('profiles').select('id, nama, email, peran, aktif').order('created_at') : Promise.resolve({ data: [] }),
   ])
   const logoUrl = logoUsaha(supabase, usaha?.logo_path)
-  const ttdUrl = urlLogo(supabase, usaha?.ttd_path)
+  const { data: penanda } = await supabase.from('penandatangan').select('id, nama, jabatan, ttd_path').order('created_at')
 
   return (
     <>
@@ -20,7 +21,20 @@ export default async function Pengaturan() {
       <div className="flex flex-col gap-4">
         {pemilik && usaha && (
           <Bagian judul="Data usaha">
-            <FormUsaha u={usaha} logoUrl={logoUrl} ttdUrl={ttdUrl} />
+            <FormUsaha u={usaha} logoUrl={logoUrl} />
+          </Bagian>
+        )}
+        {pemilik && usaha && (
+          <Bagian judul="Penanda tangan invoice & faktur">
+            <DaftarPenanda
+              daftar={(penanda ?? []).map((p) => ({ ...p, ttdUrl: urlLogo(supabase, p.ttd_path) }))}
+              bawaan={usaha.penandatangan_default ?? null}
+            />
+          </Bagian>
+        )}
+        {pemilik && usaha && (
+          <Bagian judul="Template invoice & faktur">
+            <FormTemplate t={gabungTemplate(usaha.template_dokumen)} />
           </Bagian>
         )}
         {pemilik && usaha && (

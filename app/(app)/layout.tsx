@@ -1,3 +1,4 @@
+import { gabungTemplate } from '@/lib/template-dokumen'
 import { redirect } from 'next/navigation'
 import { Navigasi } from '@/components/nav'
 import { sesi } from '@/lib/auth'
@@ -12,7 +13,7 @@ async function keluar() {
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const { supabase, profil, pemilik } = await sesi()
-  const { data: usaha } = await supabase.from('pengaturan').select('nama_usaha').eq('id', 1).maybeSingle()
+  const { data: usaha } = await supabase.from('pengaturan').select('nama_usaha, template_dokumen').eq('id', 1).maybeSingle()
   return (
     <div className="min-h-dvh">
       <Navigasi pemilik={pemilik} nama={profil.nama || profil.email || 'Pengguna'} namaUsaha={usaha?.nama_usaha ?? 'Konveksi'} keluar={keluar} />
@@ -24,7 +25,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/logo-relayone.png" alt="RelayOne" width={800} height={398} className="h-5 w-auto" />
               <span className="h-4 w-px bg-line-strong" aria-hidden />
-              <p className="text-xs font-medium tracking-[0.01em] italic">Stitching the Future.</p>
+              <p className="text-xs font-medium tracking-[0.01em] italic">{gabungTemplate(usaha?.template_dokumen).slogan}</p>
             </div>
           </footer>
         </main>

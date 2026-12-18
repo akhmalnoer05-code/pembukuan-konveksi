@@ -191,3 +191,14 @@ export async function ubahTanggalPemakaian(orderId: string, id: string, tgl: str
   revalidatePath(`/order/${orderId}`)
   return { ok: true }
 }
+
+/** Pilih penanda tangan invoice & faktur untuk order ini; kosong = pakai bawaan. */
+export async function pilihPenandatangan(orderId: string, penandaId: string | null): Promise<Hasil> {
+  const { supabase, pemilik } = await sesi()
+  if (!pemilik) return { ok: false, pesan: 'Hanya pemilik yang bisa mengganti penanda tangan.' }
+  const { error } = await supabase.from('orders').update({ penandatangan_id: penandaId || null }).eq('id', orderId)
+  if (error) return { ok: false, pesan: pesanGalat(error) }
+  revalidatePath(`/order/${orderId}`, 'layout')
+  revalidatePath('/i', 'layout')
+  return { ok: true }
+}

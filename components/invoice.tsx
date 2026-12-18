@@ -2,10 +2,12 @@ import { rupiah, tanggalPendek } from '@/lib/format'
 import { JENIS_BAYAR, LENGAN, METODE_BAYAR, labelDari } from '@/lib/konstanta'
 import { SloganDokumen } from './slogan'
 import { MerekUsaha } from './merek'
+import { gabungTemplate } from '@/lib/template-dokumen'
 
 export type DataInvoice = {
   invoice: { nomor: string; tgl_terbit: string }
   order: {
+    penandatangan_id?: string | null
     kode: string
     tgl_order: string
     total_pcs: number
@@ -30,7 +32,9 @@ export type DataInvoice = {
     logo_path: string | null
     catatan_invoice: string | null
     penandatangan?: string | null
+    penandatangan_jabatan?: string | null
     ttd_path?: string | null
+    template?: unknown
   }
   items: {
     nama_barang: string
@@ -44,6 +48,7 @@ export type DataInvoice = {
 
 /** Lembar invoice. Dipakai di halaman internal dan link publik; dicetak sebagai PDF lewat dialog cetak browser. */
 export function LembarInvoice({ d, logoUrl, ttdUrl }: { d: DataInvoice; logoUrl?: string | null; ttdUrl?: string | null }) {
+  const t = gabungTemplate(d.usaha.template)
   const lunas = Number(d.order.sisa) <= 0 && Number(d.order.tagihan) > 0
   return (
     <article className="w-full bg-white p-10 text-[0.9375rem] text-ink ring-1 ring-line print:p-0 print:ring-0">
@@ -56,7 +61,7 @@ export function LembarInvoice({ d, logoUrl, ttdUrl }: { d: DataInvoice; logoUrl?
           </div>
         </div>
         <div className="text-right">
-          <p className="text-2xl font-bold tracking-[-0.01em]">Invoice</p>
+          <p className="text-2xl font-bold tracking-[-0.01em]">{t.invoice_judul}</p>
           <p className="angka font-semibold">{d.invoice.nomor}</p>
           <p className="text-sm text-muted">Tanggal {tanggalPendek(d.invoice.tgl_terbit)}</p>
           <p
@@ -153,7 +158,7 @@ export function LembarInvoice({ d, logoUrl, ttdUrl }: { d: DataInvoice; logoUrl?
         {(d.usaha.penandatangan || ttdUrl) && (
           <section className="mt-10 flex justify-end break-inside-avoid">
             <div className="w-56 text-center text-sm">
-              <p>Hormat kami,</p>
+              <p>{t.invoice_salam}</p>
               <div className="flex h-28 items-center justify-center">
                 {ttdUrl && (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -161,11 +166,11 @@ export function LembarInvoice({ d, logoUrl, ttdUrl }: { d: DataInvoice; logoUrl?
                 )}
               </div>
               <p className="border-t border-ink pt-1 font-semibold">{d.usaha.penandatangan ?? d.usaha.nama_usaha}</p>
-              <p className="text-muted">{d.usaha.nama_usaha}</p>
+              <p className="text-muted">{[d.usaha.penandatangan_jabatan, d.usaha.nama_usaha].filter(Boolean).join(' · ')}</p>
             </div>
           </section>
         )}
-        <SloganDokumen logoUrl={logoUrl} className="mt-10" />
+        <SloganDokumen logoUrl={logoUrl} teks={t.slogan} className="mt-10" />
       </div>
     </article>
   )
