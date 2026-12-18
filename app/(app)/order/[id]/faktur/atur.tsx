@@ -21,7 +21,7 @@ export function AturSurat({
   ttdUrl: string | null
   hariIni: string
 }) {
-  const [o, setO] = useState<OpsiSurat>({ tglSurat: hariIni, tempat: '', jatuhTempo: '', rincian: true, catatan: '' })
+  const [o, setO] = useState<OpsiSurat>({ tglSurat: hariIni, tempat: '', jatuhTempo: '', rincian: d.items.length <= 3, catatan: '' })
   const set = <K extends keyof OpsiSurat>(k: K, v: OpsiSurat[K]) => setO((x) => ({ ...x, [k]: v }))
   const sisa = Math.max(0, Number(d.order.sisa))
   const namaFile = `Faktur ${d.order.kode} ${d.customer.nama ?? ''}`.trim()
@@ -58,6 +58,7 @@ export function AturSurat({
               <input type="checkbox" className="size-4 accent-indigo" checked={o.rincian} onChange={(e) => set('rincian', e.target.checked)} />
               Tampilkan rincian barang
             </label>
+            {d.items.length > 3 && <p className="-mt-2 text-xs text-muted">Disembunyikan otomatis supaya faktur muat 1 halaman.</p>}
             <button
               type="button"
               className={kelasTombol('utama')}

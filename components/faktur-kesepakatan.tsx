@@ -2,6 +2,7 @@ import { rupiah, tanggalPendek } from '@/lib/format'
 import { tanggalPanjang, terbilang } from '@/lib/terbilang'
 import type { DataInvoice } from './invoice'
 import { SloganDokumen } from './slogan'
+import { MerekUsaha } from './merek'
 
 export type OpsiSurat = {
   tglSurat: string
@@ -42,14 +43,11 @@ export function LembarSurat({ d, logoUrl, ttdUrl, o }: { d: DataInvoice; logoUrl
 
   return (
     <article className="w-full bg-white p-12 text-[0.9375rem] leading-relaxed text-ink ring-1 ring-line print:p-0 print:text-[11pt] print:leading-[1.4] print:ring-0">
-      <header className="flex items-center gap-4 border-b-2 border-ink pb-4 print:pb-2">
-        {logoUrl && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={logoUrl} alt={`Logo ${d.usaha.nama_usaha}`} className="h-12 w-auto max-w-40 object-contain print:h-10" />
-        )}
-        <div>
-          <p className="text-lg font-bold">{d.usaha.nama_usaha}</p>
-          <p className="text-sm text-muted">{[d.usaha.alamat, d.usaha.no_wa, d.usaha.email].filter(Boolean).join(' · ')}</p>
+      <header className="flex items-end justify-between gap-6 border-b-2 border-ink pb-3 print:pb-2">
+        <MerekUsaha logoUrl={logoUrl} nama={d.usaha.nama_usaha} />
+        <div className="max-w-[60%] text-right text-xs leading-snug text-muted">
+          {d.usaha.alamat && <p>{d.usaha.alamat}</p>}
+          <p>{[d.usaha.no_wa, d.usaha.email].filter(Boolean).join(' · ')}</p>
         </div>
       </header>
 
@@ -68,7 +66,6 @@ export function LembarSurat({ d, logoUrl, ttdUrl, o }: { d: DataInvoice; logoUrl
             {penjual !== d.usaha.nama_usaha && <> ({d.usaha.nama_usaha})</>}
           </>,
         )}
-        {baris('Alamat', d.usaha.alamat || <Kosong lebar="w-full max-w-sm" />)}
         {baris('No. telepon', d.usaha.no_wa || <Kosong />)}
         <p className="mt-1 print:mt-0">
           selanjutnya disebut <span className="font-semibold">Pihak Pertama</span>.

@@ -1,6 +1,7 @@
 import { rupiah, tanggalPendek } from '@/lib/format'
 import { JENIS_BAYAR, LENGAN, METODE_BAYAR, labelDari } from '@/lib/konstanta'
 import { SloganDokumen } from './slogan'
+import { MerekUsaha } from './merek'
 
 export type DataInvoice = {
   invoice: { nomor: string; tgl_terbit: string }
@@ -47,15 +48,11 @@ export function LembarInvoice({ d, logoUrl, ttdUrl }: { d: DataInvoice; logoUrl?
   return (
     <article className="w-full bg-white p-10 text-[0.9375rem] text-ink ring-1 ring-line print:p-0 print:ring-0">
       <header className="flex items-start justify-between gap-6 border-b border-line pb-6">
-        <div className="flex items-start gap-4">
-          {logoUrl && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={logoUrl} alt={`Logo ${d.usaha.nama_usaha}`} className="h-14 w-auto max-w-44 object-contain" />
-          )}
-          <div>
-            <p className="text-xl font-bold">{d.usaha.nama_usaha}</p>
-            {d.usaha.alamat && <p className="max-w-xs text-sm text-muted">{d.usaha.alamat}</p>}
-            <p className="text-sm text-muted">{[d.usaha.no_wa, d.usaha.email].filter(Boolean).join(' · ')}</p>
+        <div>
+          <MerekUsaha logoUrl={logoUrl} nama={d.usaha.nama_usaha} besar />
+          <div className="mt-3 text-sm text-muted">
+            {d.usaha.alamat && <p className="max-w-xs">{d.usaha.alamat}</p>}
+            <p>{[d.usaha.no_wa, d.usaha.email].filter(Boolean).join(' · ')}</p>
           </div>
         </div>
         <div className="text-right">
