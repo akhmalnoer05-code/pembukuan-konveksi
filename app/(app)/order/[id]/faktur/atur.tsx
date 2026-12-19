@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
-import { Download, Pencil } from 'lucide-react'
+import { Download, Minus, Pencil, Plus } from 'lucide-react'
 import { Field, Input, Judul, Textarea, kelasTombol } from '@/components/ui'
 import { LembarSurat, type OpsiSurat } from '@/components/faktur-kesepakatan'
 import { PilihPenanda } from '@/components/pilih-penanda'
@@ -57,19 +57,39 @@ export function AturSurat({
             <PilihPenanda orderId={orderId} daftar={penanda.daftar} terpilih={d.order.penandatangan_id ?? null} namaBawaan={penanda.namaBawaan} />
           </div>
           <Field
-            label="Baris rencana pembayaran"
+            label="Nomor rencana pembayaran"
             htmlFor="baris-bayar"
-            hint={`Diisi customer: tanggal & jumlah tiap bayar, total ${rupiah(sisa)}. Lebih dari 3 baris bisa membuat faktur jadi 2 halaman.`}
+            hint={`Baris 1, 2, 3, … di poin 5 untuk diisi customer, total ${rupiah(sisa)}. Lebih dari 3 nomor bisa membuat faktur jadi 2 halaman.`}
           >
-            <Input
-              id="baris-bayar"
-              type="number"
-              inputMode="numeric"
-              min={1}
-              max={12}
-              value={o.barisBayar}
-              onChange={(e) => set('barisBayar', Math.min(12, Math.max(1, Number(e.target.value) || 1)))}
-            />
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                className={kelasTombol('kedua', 'size-11 shrink-0 px-0')}
+                aria-label="Kurangi nomor"
+                disabled={o.barisBayar <= 1}
+                onClick={() => set('barisBayar', Math.max(1, o.barisBayar - 1))}
+              >
+                <Minus size={18} aria-hidden />
+              </button>
+              <Input
+                id="baris-bayar"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={12}
+                className="w-16 text-center"
+                value={o.barisBayar}
+                onChange={(e) => set('barisBayar', Math.min(12, Math.max(1, Number(e.target.value) || 1)))}
+              />
+              <button
+                type="button"
+                className={kelasTombol('kedua', 'shrink-0')}
+                disabled={o.barisBayar >= 12}
+                onClick={() => set('barisBayar', Math.min(12, o.barisBayar + 1))}
+              >
+                <Plus size={18} aria-hidden /> Tambah nomor
+              </button>
+            </div>
           </Field>
           <Field label="Tanggal faktur" htmlFor="tgl-surat">
             <Input id="tgl-surat" type="date" value={o.tglSurat} onChange={(e) => set('tglSurat', e.target.value || hariIni)} />
