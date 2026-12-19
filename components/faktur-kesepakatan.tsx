@@ -11,11 +11,46 @@ export type OpsiSurat = {
   jatuhTempo: string
   rincian: boolean
   catatan: string
+  barisBayar: number
 }
 
 const Kosong = ({ lebar = 'w-56' }: { lebar?: string }) => (
   <span className={`inline-block ${lebar} max-w-full border-b border-dotted border-ink/60 align-bottom`}>&nbsp;</span>
 )
+
+/** Tabel rencana pembayaran yang diisi tangan oleh customer; baris totalnya mengikuti sisa pembayaran order. */
+function JadwalBayar({ baris, sisa }: { baris: number; sisa: number }) {
+  const n = Math.min(12, Math.max(1, Math.round(baris) || 3))
+  return (
+    <table className="angka mt-2 mb-1 w-full border-collapse text-sm print:mt-0.5 print:mb-0 print:text-[10pt] print:leading-tight">
+      <thead>
+        <tr className="border-y border-ink/70 text-left">
+          <th className="w-10 py-1 pr-2 font-semibold">No.</th>
+          <th className="px-2 py-1 font-semibold">Tanggal bayar</th>
+          <th className="px-2 py-1 font-semibold">Jumlah (Rp)</th>
+          <th className="w-32 py-1 pl-2 font-semibold">Paraf</th>
+        </tr>
+      </thead>
+      <tbody>
+        {Array.from({ length: n }, (_, i) => (
+          <tr key={i} className="border-b border-ink/30">
+            <td className="py-2.5 pr-2 print:py-[0.2rem]">{i + 1}.</td>
+            <td className="px-2" />
+            <td className="px-2" />
+            <td className="pl-2" />
+          </tr>
+        ))}
+        <tr className="border-y-2 border-ink/70 font-bold">
+          <td colSpan={2} className="py-1.5 pr-2 print:py-0.5">
+            Total yang harus dibayar
+          </td>
+          <td className="px-2 py-1.5 whitespace-nowrap print:py-0.5">{rupiah(sisa)}</td>
+          <td />
+        </tr>
+      </tbody>
+    </table>
+  )
+}
 
 /** Faktur & kesepakatan pembayaran: ditandatangani pemilik usaha (kiri) dan customer di atas meterai (kanan). */
 export function LembarSurat({ d, logoUrl, ttdUrl, o }: { d: DataInvoice; logoUrl?: string | null; ttdUrl?: string | null; o: OpsiSurat }) {
@@ -55,7 +90,7 @@ export function LembarSurat({ d, logoUrl, ttdUrl, o }: { d: DataInvoice; logoUrl
     nama_customer: d.customer.nama ?? '',
   }
   const baris = (label: string, isi: React.ReactNode) => (
-    <div className="grid grid-cols-[8.5rem_1rem_1fr] py-0.5 print:py-0">
+    <div className="grid grid-cols-[6.5rem_0.75rem_1fr] py-0.5 print:py-0">
       <span>{label}</span>
       <span>:</span>
       <span className="min-w-0 break-words">{isi}</span>
@@ -63,8 +98,8 @@ export function LembarSurat({ d, logoUrl, ttdUrl, o }: { d: DataInvoice; logoUrl
   )
 
   return (
-    <article className="w-full bg-white p-12 text-[0.9375rem] leading-relaxed text-ink ring-1 ring-line print:p-0 print:text-[11pt] print:leading-[1.4] print:ring-0">
-      <header className="flex items-end justify-between gap-6 border-b-2 border-ink pb-3 print:pb-2">
+    <article className="w-full bg-white p-12 text-[0.9375rem] leading-relaxed text-ink ring-1 ring-line print:p-0 print:text-[10.5pt] print:leading-[1.35] print:ring-0">
+      <header className="flex items-end justify-between gap-6 border-b-2 border-ink pb-3 print:pb-1.5">
         <MerekUsaha logoUrl={logoUrl} nama={d.usaha.nama_usaha} />
         <div className="max-w-[60%] text-right text-xs leading-snug text-muted">
           {d.usaha.alamat && <p>{d.usaha.alamat}</p>}
@@ -72,47 +107,49 @@ export function LembarSurat({ d, logoUrl, ttdUrl, o }: { d: DataInvoice; logoUrl
         </div>
       </header>
 
-      <div className="mt-6 text-center print:mt-3">
+      <div className="mt-6 text-center print:mt-2">
         <h1 className="text-lg font-bold tracking-[0.02em] underline underline-offset-4">{t.faktur_judul}</h1>
         <p className="text-sm">Nomor: {nomor}</p>
       </div>
 
-      <p className="mt-6 print:mt-3">Yang bertanda tangan di bawah ini:</p>
+      <p className="mt-6 print:mt-2">Yang bertanda tangan di bawah ini:</p>
 
-      <div className="mt-2 pl-4">
-        {baris(
-          'Nama',
-          <>
-            <span className="font-semibold">{penjual}</span>
-            {penjual !== d.usaha.nama_usaha && <> ({d.usaha.nama_usaha})</>}
-          </>,
-        )}
-        {baris('No. telepon', d.usaha.no_wa || <Kosong />)}
-        <p className="mt-1 print:mt-0">
-          selanjutnya disebut <span className="font-semibold">Pihak Pertama</span>.
-        </p>
+      <div className="mt-2 grid grid-cols-2 gap-6 print:mt-1">
+        <div>
+          {baris(
+            'Nama',
+            <>
+              <span className="font-semibold">{penjual}</span>
+              {penjual !== d.usaha.nama_usaha && <> ({d.usaha.nama_usaha})</>}
+            </>,
+          )}
+          {baris('No. telepon', d.usaha.no_wa || <Kosong />)}
+          <p className="mt-1 print:mt-0">
+            selanjutnya disebut <span className="font-semibold">Pihak Pertama</span>.
+          </p>
+        </div>
+        <div>
+          {baris('Nama', <span className="font-semibold">{d.customer.nama || <Kosong />}</span>)}
+          {baris('No. KTP / NIK', <Kosong lebar="w-full" />)}
+          {baris('Alamat', [d.customer.alamat, d.customer.kota].filter(Boolean).join(', ') || <Kosong lebar="w-full" />)}
+          {baris('No. telepon', d.customer.no_wa || <Kosong lebar="w-full" />)}
+          <p className="mt-1 print:mt-0">
+            selanjutnya disebut <span className="font-semibold">Pihak Kedua</span>.
+          </p>
+        </div>
       </div>
 
-      <div className="mt-4 pl-4 print:mt-2">
-        {baris('Nama', <span className="font-semibold">{d.customer.nama || <Kosong />}</span>)}
-        {baris('No. KTP / NIK', <Kosong lebar="w-64" />)}
-        {baris('Alamat', [d.customer.alamat, d.customer.kota].filter(Boolean).join(', ') || <Kosong lebar="w-full max-w-sm" />)}
-        {baris('No. telepon', d.customer.no_wa || <Kosong />)}
-        <p className="mt-1 print:mt-0">
-          selanjutnya disebut <span className="font-semibold">Pihak Kedua</span>.
-        </p>
-      </div>
+      <p className="mt-5 print:mt-2">{isiTemplate(t.faktur_pembuka, isian)}</p>
 
-      <p className="mt-5 print:mt-3">{isiTemplate(t.faktur_pembuka, isian)}</p>
-
-      <ol className="mt-2 list-decimal space-y-2 pl-9 print:mt-1 print:space-y-1">
+      <ol className="mt-2 list-decimal space-y-2 pl-9 print:mt-1 print:space-y-0.5">
         {poin.map((teks, i) => (
           <li key={i}>
-            {isiTemplate(teks, isian)}
+            {isiTemplate(teks.replace('{jadwal_bayar}', '').trimEnd(), isian)}
+            {teks.includes('{jadwal_bayar}') && <JadwalBayar baris={o.barisBayar} sisa={sisa} />}
             {i === 0 && (
               <>
                 {o.rincian && barang.length > 0 && (
-                  <table className="angka mt-2 mb-1 w-full border-collapse text-sm print:mt-1 print:text-[10pt]">
+                  <table className="angka mt-2 mb-1 w-full border-collapse text-sm print:mt-0.5 print:mb-0 print:text-[10pt] print:leading-tight">
                     <thead>
                       <tr className="border-y border-ink/70 text-left">
                         <th className="py-1 pr-2 font-semibold">Barang</th>
@@ -122,7 +159,7 @@ export function LembarSurat({ d, logoUrl, ttdUrl, o }: { d: DataInvoice; logoUrl
                     </thead>
                     <tbody>
                       {barang.map((b, i) => (
-                        <tr key={i} className="border-b border-line print:leading-tight">
+                        <tr key={i} className="border-b border-line print:leading-tight [&>td]:print:py-0.5">
                           <td className="py-1 pr-2">
                             {b.nama}
                             {b.ket && <span className="text-muted"> ({b.ket})</span>}
@@ -141,20 +178,20 @@ export function LembarSurat({ d, logoUrl, ttdUrl, o }: { d: DataInvoice; logoUrl
         {o.catatan.trim() && <li className="whitespace-pre-line">{o.catatan.trim()}</li>}
       </ol>
 
-      <div className="break-inside-avoid">
-        <p className="mt-4 print:mt-3">{isiTemplate(t.faktur_penutup, isian)}</p>
+      <p className="mt-4 print:mt-1.5">{isiTemplate(t.faktur_penutup, isian)}</p>
 
-        <p className="mt-6 text-right print:mt-2">
+      <div className="break-inside-avoid">
+        <p className="mt-6 text-right print:mt-1">
           {o.tempat.trim() || <Kosong lebar="w-32" />}, {tanggalPanjang(o.tglSurat)}
         </p>
 
         <section className="mt-4 grid grid-cols-2 gap-10 text-center print:mt-1">
           <div>
             <p>Pihak Pertama,</p>
-            <div className="flex h-32 items-center justify-center print:h-16">
+            <div className="flex h-32 items-center justify-center print:h-14">
               {ttdUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={ttdUrl} alt={`Tanda tangan ${penjual}`} className="max-h-28 w-auto object-contain print:max-h-16" />
+                <img src={ttdUrl} alt={`Tanda tangan ${penjual}`} className="max-h-28 w-auto object-contain print:max-h-14" />
               )}
             </div>
             <p className="border-t border-ink pt-1 font-semibold">{penjual}</p>
@@ -162,9 +199,9 @@ export function LembarSurat({ d, logoUrl, ttdUrl, o }: { d: DataInvoice; logoUrl
           </div>
           <div>
             <p>Pihak Kedua,</p>
-            <div className="relative flex h-32 items-center justify-start pl-2 print:h-16">
+            <div className="relative flex h-32 items-center justify-start pl-2 print:h-14">
               {t.faktur_meterai && (
-                <span className="flex h-20 w-24 items-center print:h-14 print:w-20 justify-center border border-dashed border-ink/50 text-center text-[0.6875rem] leading-tight text-muted">
+                <span className="flex h-20 w-24 items-center print:h-12 print:w-20 justify-center border border-dashed border-ink/50 text-center text-[0.6875rem] leading-tight text-muted">
                   Meterai
                   <br />
                   Rp10.000
@@ -175,7 +212,7 @@ export function LembarSurat({ d, logoUrl, ttdUrl, o }: { d: DataInvoice; logoUrl
             <p className="text-sm text-muted">{t.faktur_label_pembeli}</p>
           </div>
         </section>
-        <SloganDokumen logoUrl={logoUrl} teks={t.slogan} className="mt-6 print:mt-2 print:pt-2" />
+        <SloganDokumen logoUrl={logoUrl} teks={t.slogan} className="mt-6 print:mt-1.5 print:pt-1.5" />
       </div>
     </article>
   )

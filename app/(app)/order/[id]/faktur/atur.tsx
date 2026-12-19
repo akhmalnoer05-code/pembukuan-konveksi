@@ -27,7 +27,7 @@ export function AturSurat({
   ttdUrl: string | null
   hariIni: string
 }) {
-  const [o, setO] = useState<OpsiSurat>({ tglSurat: hariIni, tempat: '', jatuhTempo: '', rincian: d.items.length <= 3, catatan: '' })
+  const [o, setO] = useState<OpsiSurat>({ tglSurat: hariIni, tempat: '', jatuhTempo: '', rincian: d.items.length <= 3, catatan: '', barisBayar: 3 })
   const set = <K extends keyof OpsiSurat>(k: K, v: OpsiSurat[K]) => setO((x) => ({ ...x, [k]: v }))
   const sisa = Math.max(0, Number(d.order.sisa))
   const namaFile = `Faktur ${d.order.kode} ${d.customer.nama ?? ''}`.trim()
@@ -56,6 +56,21 @@ export function AturSurat({
           <div className="sm:col-span-3 sm:max-w-sm">
             <PilihPenanda orderId={orderId} daftar={penanda.daftar} terpilih={d.order.penandatangan_id ?? null} namaBawaan={penanda.namaBawaan} />
           </div>
+          <Field
+            label="Baris rencana pembayaran"
+            htmlFor="baris-bayar"
+            hint={`Diisi customer: tanggal & jumlah tiap bayar, total ${rupiah(sisa)}. Lebih dari 3 baris bisa membuat faktur jadi 2 halaman.`}
+          >
+            <Input
+              id="baris-bayar"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={12}
+              value={o.barisBayar}
+              onChange={(e) => set('barisBayar', Math.min(12, Math.max(1, Number(e.target.value) || 1)))}
+            />
+          </Field>
           <Field label="Tanggal faktur" htmlFor="tgl-surat">
             <Input id="tgl-surat" type="date" value={o.tglSurat} onChange={(e) => set('tglSurat', e.target.value || hariIni)} />
           </Field>

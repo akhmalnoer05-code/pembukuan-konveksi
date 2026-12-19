@@ -24,6 +24,7 @@ export const TEMPLATE_BAWAAN: TemplateDokumen = {
     'Sampai dengan faktur ini dibuat, Pihak Kedua telah membayar sebesar {dibayar}{rincian_bayar}, sehingga **sisa pembayaran** yang masih perlu diselesaikan Pihak Kedua kepada Pihak Pertama adalah sebesar **{sisa}** (*{sisa_terbilang}*).',
     'Pihak Kedua bersedia menyelesaikan sisa pembayaran tersebut paling lambat tanggal {batas_pelunasan}{rekening}.',
     'Apabila terjadi keterlambatan pembayaran, kedua pihak sepakat menyelesaikannya secara musyawarah terlebih dahulu. Apabila tidak tercapai kesepakatan, penyelesaian dilakukan sesuai ketentuan hukum yang berlaku di Indonesia.',
+    'Total yang harus dibayar Pihak Kedua adalah **{sisa}**. Tanggal dan jumlah tiap pembayaran diisi Pihak Kedua pada tabel berikut, dengan jumlah keseluruhan sama dengan total tersebut. {jadwal_bayar}',
   ].join('\n'),
   faktur_penutup:
     'Faktur dan kesepakatan ini dibuat serta disetujui bersama dalam keadaan sadar dan tanpa paksaan dari pihak mana pun, rangkap 2 (dua), dan masing-masing pihak memegang satu.',
@@ -43,6 +44,7 @@ export const KODE_ISIAN: { kode: string; arti: string }[] = [
   { kode: '{rincian_bayar}', arti: 'tanggal & nominal tiap pembayaran, dalam kurung' },
   { kode: '{sisa}', arti: 'sisa pembayaran' },
   { kode: '{sisa_terbilang}', arti: 'sisa pembayaran dalam kata' },
+  { kode: '{jadwal_bayar}', arti: 'tabel rencana pembayaran 1, 2, 3, … untuk diisi customer, dengan total yang harus dibayar' },
   { kode: '{batas_pelunasan}', arti: 'tanggal batas pelunasan (atau garis kosong)' },
   { kode: '{rekening}', arti: '“melalui transfer ke rekening …” dari Pengaturan' },
   { kode: '{nama_usaha}', arti: 'nama usaha' },
