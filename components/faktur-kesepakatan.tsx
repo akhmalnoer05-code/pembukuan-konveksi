@@ -20,7 +20,7 @@ const Kosong = ({ lebar = 'w-56' }: { lebar?: string }) => (
 
 /** Tabel rencana pembayaran yang diisi tangan oleh customer; baris totalnya mengikuti sisa pembayaran order. */
 function JadwalBayar({ baris, sisa }: { baris: number; sisa: number }) {
-  const n = Math.min(12, Math.max(1, Math.round(baris) || 3))
+  const n = Math.min(24, Math.max(1, Math.round(baris) || 3))
   return (
     <table className="angka mt-2 mb-1 w-full border-collapse text-sm print:mt-0.5 print:mb-0 print:text-[10pt] print:leading-tight">
       <thead>

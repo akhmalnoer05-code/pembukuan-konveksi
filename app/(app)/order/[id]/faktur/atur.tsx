@@ -76,16 +76,16 @@ export function AturSurat({
                 type="number"
                 inputMode="numeric"
                 min={1}
-                max={12}
+                max={24}
                 className="w-16 text-center"
                 value={o.barisBayar}
-                onChange={(e) => set('barisBayar', Math.min(12, Math.max(1, Number(e.target.value) || 1)))}
+                onChange={(e) => set('barisBayar', Math.min(24, Math.max(1, Number(e.target.value) || 1)))}
               />
               <button
                 type="button"
                 className={kelasTombol('kedua', 'shrink-0')}
-                disabled={o.barisBayar >= 12}
-                onClick={() => set('barisBayar', Math.min(12, o.barisBayar + 1))}
+                disabled={o.barisBayar >= 24}
+                onClick={() => set('barisBayar', Math.min(24, o.barisBayar + 1))}
               >
                 <Plus size={18} aria-hidden /> Tambah nomor
               </button>
