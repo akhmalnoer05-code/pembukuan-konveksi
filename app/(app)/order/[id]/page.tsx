@@ -37,13 +37,21 @@ export default async function DetailOrder({
     ...(pemilik ? [{ kunci: 'biaya', label: 'Biaya produksi' }] : []),
     { kunci: 'pengeluaran', label: 'Pengeluaran' },
     { kunci: 'reject', label: 'Sisa & reject' },
-    ...(pemilik ? [{ kunci: 'pembayaran', label: 'Pembayaran' }, { kunci: 'laba', label: 'Laba' }] : []),
+    ...(pemilik
+      ? [
+          { kunci: 'pembayaran', label: 'Pembayaran' },
+          { kunci: 'laba', label: 'Laba' },
+        ]
+      : []),
   ]
   const tab = tabs.some((t) => t.kunci === sp.tab) ? sp.tab! : 'rincian'
 
-  const [{ data: order }, { data: laba }] = await Promise.all([
+  const [{ data: order }, { data: laba }, { count: fakturTtd }] = await Promise.all([
     supabase.from('orders').select('biaya_maklun_per_pcs, catatan').eq('id', id).single(),
     pemilik ? supabase.from('v_order_laba').select('*').eq('id', id).maybeSingle() : Promise.resolve({ data: null }),
+    pemilik
+      ? supabase.from('dokumen_order').select('id', { count: 'exact', head: true }).eq('order_id', id).eq('jenis', 'faktur_ttd')
+      : Promise.resolve({ count: 0 }),
   ])
 
   return (
@@ -77,6 +85,7 @@ export default async function DetailOrder({
             {pemilik && (
               <TombolLink href={`/order/${o.id}/faktur`} varian="kedua">
                 <FileSignature size={16} aria-hidden /> Faktur
+                {!!fakturTtd && <span className="rounded-full bg-masuk-soft px-2 py-0.5 text-xs font-bold text-masuk">Sudah ditandatangani</span>}
               </TombolLink>
             )}
           </>
@@ -93,11 +102,20 @@ export default async function DetailOrder({
                 label: 'Sisa tagihan',
                 nilai: Number(o.sisa) > 0 ? <Uang nilai={o.sisa} className="text-waspada" /> : <span className="text-masuk">Lunas</span>,
               },
-              { label: 'Laba', nilai: <Uang nilai={laba.laba} nada="otomatis" />, ket: Number(o.tagihan) > 0 ? `margin ${Math.round((Number(laba.laba) / Number(o.tagihan)) * 100)}%` : undefined },
+              {
+                label: 'Laba',
+                nilai: <Uang nilai={laba.laba} nada="otomatis" />,
+                ket: Number(o.tagihan) > 0 ? `margin ${Math.round((Number(laba.laba) / Number(o.tagihan)) * 100)}%` : undefined,
+              },
             ]}
           />
         ) : (
-          <Ringkas items={[{ label: 'Total', nilai: `${angka(o.total_pcs)} pcs` }, { label: 'Invoice', nilai: o.invoice_nomor ?? '–' }]} />
+          <Ringkas
+            items={[
+              { label: 'Total', nilai: `${angka(o.total_pcs)} pcs` },
+              { label: 'Invoice', nilai: o.invoice_nomor ?? '–' },
+            ]}
+          />
         )}
       </div>
 
@@ -242,7 +260,9 @@ async function Bahan({ orderId, pemilik, baru, tglOrder }: { orderId: string; pe
                 </div>
                 <div className="flex items-center gap-2">
                   {pemilik && <Uang nilai={p.nilai} nada="keluar" />}
-                  {(pemilik || milikSaya.has(p.id)) && <TombolHapus kecil aksi={hapusPemakaian.bind(null, orderId, p.id)} konfirmasi="Kembalikan ke stok?" />}
+                  {(pemilik || milikSaya.has(p.id)) && (
+                    <TombolHapus kecil aksi={hapusPemakaian.bind(null, orderId, p.id)} konfirmasi="Kembalikan ke stok?" />
+                  )}
                 </div>
               </li>
             ))}
@@ -423,7 +443,9 @@ async function Reject({ orderId, pemilik }: { orderId: string; pemilik: boolean 
         ]}
       />
       <Bagian judul="Catat barang sisa, rusak, atau reject">
-        <p className="mb-3 text-sm text-muted">Tidak masuk tagihan customer dan tidak mengubah laba. Hanya pencatatan per order supaya jelas berapa yang tidak terkirim.</p>
+        <p className="mb-3 text-sm text-muted">
+          Tidak masuk tagihan customer dan tidak mengubah laba. Hanya pencatatan per order supaya jelas berapa yang tidak terkirim.
+        </p>
         <FormReject orderId={orderId} barang={barang} />
       </Bagian>
       <Bagian judul="Riwayat">
@@ -445,7 +467,9 @@ async function Reject({ orderId, pemilik }: { orderId: string; pemilik: boolean 
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="angka font-semibold">{angka(r.qty)} pcs</span>
-                  {(pemilik || r.created_by === user.id) && <TombolHapus kecil aksi={hapusReject.bind(null, orderId, r.id)} konfirmasi="Hapus catatan ini?" />}
+                  {(pemilik || r.created_by === user.id) && (
+                    <TombolHapus kecil aksi={hapusReject.bind(null, orderId, r.id)} konfirmasi="Hapus catatan ini?" />
+                  )}
                 </div>
               </li>
             ))}
@@ -497,8 +521,8 @@ async function Laba({ orderId, l: data, maklun }: { orderId: string; l: Record<s
     ajakan = (
       <div className="mb-4 flex flex-col gap-3 rounded-[12px] bg-indigo-soft/60 p-4">
         <p className="text-sm">
-          Order ini belum punya <span className="font-semibold">HPP per pcs</span>, jadi laba masih dihitung dari bahan yang dicatat terpakai + maklun.
-          Isi HPP supaya laba langsung jelas walaupun berat rol tidak pasti.
+          Order ini belum punya <span className="font-semibold">HPP per pcs</span>, jadi laba masih dihitung dari bahan yang dicatat terpakai +
+          maklun. Isi HPP supaya laba langsung jelas walaupun berat rol tidak pasti.
         </p>
         {adaStandar ? (
           <TombolHppStandar orderId={orderId} label="Pakai HPP standar untuk order ini" />
@@ -551,7 +575,9 @@ async function Laba({ orderId, l: data, maklun }: { orderId: string; l: Record<s
           <>
             <p>HPP total (HPP × pcs + biaya produksi lain): {rupiah(l.hpp)}</p>
             {Number(l.biaya_bahan_maklun) > 0 && (
-              <p>Pembanding: bahan yang dicatat terpakai + maklun = {rupiah(l.biaya_bahan_maklun)} (tidak dipakai di laba karena sudah termasuk HPP).</p>
+              <p>
+                Pembanding: bahan yang dicatat terpakai + maklun = {rupiah(l.biaya_bahan_maklun)} (tidak dipakai di laba karena sudah termasuk HPP).
+              </p>
             )}
           </>
         ) : (
