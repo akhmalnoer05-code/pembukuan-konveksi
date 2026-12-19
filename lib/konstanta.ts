@@ -50,3 +50,13 @@ export const LENGAN = [
 export function labelDari<T extends readonly { value: string; label: string }[]>(list: T, v: string | null | undefined) {
   return list.find((x) => x.value === v)?.label ?? v ?? '–'
 }
+
+/** Kategori modal usaha (investasi untuk membangun usaha, bukan biaya per order). */
+export const KATEGORI_MODAL = [
+  { value: 'tempat', label: 'Tempat & bangunan', contoh: 'tempat cutting, gudang' },
+  { value: 'mesin', label: 'Mesin', contoh: 'mesin jahit, mesin press' },
+  { value: 'alat', label: 'Alat & perkakas', contoh: 'meja sablon, screen, gunting' },
+  { value: 'perlengkapan', label: 'Perlengkapan', contoh: 'rak, lampu, kipas' },
+  { value: 'renovasi', label: 'Renovasi', contoh: 'cat, listrik, atap' },
+  { value: 'lainnya', label: 'Lainnya', contoh: '' },
+] as const

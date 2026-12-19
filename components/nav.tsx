@@ -3,20 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import {
-  BarChart3,
-  Boxes,
-  ClipboardList,
-  Home,
-  LogOut,
-  Menu,
-  PackagePlus,
-  Plus,
-  Receipt,
-  Settings,
-  Users,
-  X,
-} from 'lucide-react'
+import { BarChart3, Boxes, ClipboardList, Home, LogOut, Menu, PackagePlus, Plus, Receipt, Settings, Users, X, Hammer } from 'lucide-react'
 
 type Item = { href: string; label: string; ikon: typeof Home; pemilik?: boolean }
 
@@ -27,6 +14,7 @@ const MENU: Item[] = [
   { href: '/barang-masuk', label: 'Barang masuk', ikon: PackagePlus },
   { href: '/stok', label: 'Stok bahan', ikon: Boxes },
   { href: '/laporan', label: 'Laporan', ikon: BarChart3, pemilik: true },
+  { href: '/modal', label: 'Modal usaha', ikon: Hammer, pemilik: true },
   { href: '/master', label: 'Customer & supplier', ikon: Users },
   { href: '/pengaturan', label: 'Pengaturan', ikon: Settings },
 ]
@@ -35,17 +23,7 @@ function aktif(path: string, href: string) {
   return href === '/' ? path === '/' : path === href || path.startsWith(href + '/')
 }
 
-export function Navigasi({
-  pemilik,
-  nama,
-  namaUsaha,
-  keluar,
-}: {
-  pemilik: boolean
-  nama: string
-  namaUsaha: string
-  keluar: () => Promise<void>
-}) {
+export function Navigasi({ pemilik, nama, namaUsaha, keluar }: { pemilik: boolean; nama: string; namaUsaha: string; keluar: () => Promise<void> }) {
   const path = usePathname()
   const [buka, setBuka] = useState(false)
   useEffect(() => setBuka(false), [path])
@@ -81,7 +59,9 @@ export function Navigasi({
                     href={m.href}
                     aria-current={on ? 'page' : undefined}
                     className={`flex min-h-11 items-center gap-3 rounded-[9px] px-3 text-[0.9375rem] font-medium transition-colors duration-150 ${
-                      on ? 'bg-surface text-indigo-deep font-semibold shadow-[0_1px_2px_rgb(22_26_43/0.1)]' : 'text-muted hover:bg-surface/70 hover:text-ink'
+                      on
+                        ? 'bg-surface text-indigo-deep font-semibold shadow-[0_1px_2px_rgb(22_26_43/0.1)]'
+                        : 'text-muted hover:bg-surface/70 hover:text-ink'
                     }`}
                   >
                     <m.ikon size={18} aria-hidden strokeWidth={on ? 2.25 : 1.75} />
@@ -153,7 +133,12 @@ export function Navigasi({
                 <p className="text-sm font-semibold">{nama}</p>
                 <p className="text-xs text-muted">{pemilik ? 'Pemilik' : 'Staf'}</p>
               </div>
-              <button type="button" onClick={() => setBuka(false)} className="flex size-11 items-center justify-center rounded-full hover:bg-ground" aria-label="Tutup menu">
+              <button
+                type="button"
+                onClick={() => setBuka(false)}
+                className="flex size-11 items-center justify-center rounded-full hover:bg-ground"
+                aria-label="Tutup menu"
+              >
                 <X size={20} aria-hidden />
               </button>
             </div>

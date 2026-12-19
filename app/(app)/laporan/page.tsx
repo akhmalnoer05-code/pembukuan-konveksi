@@ -159,27 +159,30 @@ async function LabaPerOrder({ dari, sampai }: { dari: string; sampai: string }) 
 async function ArusKas({ dari, sampai }: { dari: string; sampai: string }) {
   const { supabase } = await wajibPemilik()
   const akhir = besok(sampai)
-  const [bayar, beli, ops] = await Promise.all([
+  const [bayar, beli, ops, modal] = await Promise.all([
     supabase.from('payments').select('tgl, nominal').gte('tgl', dari).lt('tgl', akhir),
     supabase.from('v_pembelian').select('tgl, total').gte('tgl', dari).lt('tgl', akhir),
     supabase.from('expenses').select('tgl, nominal').gte('tgl', dari).lt('tgl', akhir),
+    supabase.from('modal_usaha').select('tgl, nominal').gte('tgl', dari).lt('tgl', akhir),
   ])
   const hari = (Date.parse(akhir) - Date.parse(dari)) / 864e5
   const perBulan = hari > 62
   const kunci = (t: string) => (perBulan ? t.slice(0, 7) : t.slice(0, 10))
-  const m = new Map<string, { masuk: number; bahan: number; ops: number }>()
-  const ambil = (k: string) => m.get(k) ?? m.set(k, { masuk: 0, bahan: 0, ops: 0 }).get(k)!
+  const m = new Map<string, { masuk: number; bahan: number; ops: number; modal: number }>()
+  const ambil = (k: string) => m.get(k) ?? m.set(k, { masuk: 0, bahan: 0, ops: 0, modal: 0 }).get(k)!
   for (const r of bayar.data ?? []) ambil(kunci(r.tgl)).masuk += Number(r.nominal)
   for (const r of beli.data ?? []) ambil(kunci(r.tgl)).bahan += Number(r.total)
   for (const r of ops.data ?? []) ambil(kunci(r.tgl)).ops += Number(r.nominal)
+  for (const r of modal.data ?? []) ambil(kunci(r.tgl)).modal += Number(r.nominal)
   const rows = [...m.entries()].sort(([a], [b]) => a.localeCompare(b))
   let saldo = 0
   const baris = rows.map(([k, v]) => {
-    saldo += v.masuk - v.bahan - v.ops
+    saldo += v.masuk - v.bahan - v.ops - v.modal
     return { k, ...v, saldo }
   })
   const masuk = baris.reduce((a, r) => a + r.masuk, 0)
-  const keluar = baris.reduce((a, r) => a + r.bahan + r.ops, 0)
+  const keluar = baris.reduce((a, r) => a + r.bahan + r.ops + r.modal, 0)
+  const totalModal = baris.reduce((a, r) => a + r.modal, 0)
   const label = (k: string) => (perBulan ? new Date(`${k}-01`).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }) : tanggalPendek(k))
 
   if (baris.length === 0) return <Kosong judul="Belum ada uang masuk atau keluar di periode ini" />
@@ -188,7 +191,7 @@ async function ArusKas({ dari, sampai }: { dari: string; sampai: string }) {
       <Ringkas
         items={[
           { label: 'Uang masuk', nilai: <Uang nilai={masuk} nada="masuk" /> },
-          { label: 'Uang keluar', nilai: <Uang nilai={keluar} nada="keluar" /> },
+          { label: 'Uang keluar', nilai: <Uang nilai={keluar} nada="keluar" />, ket: totalModal ? <>termasuk modal usaha {rupiah(totalModal)}</> : undefined },
           { label: 'Selisih', nilai: <Uang nilai={masuk - keluar} nada="otomatis" /> },
         ]}
       />
@@ -198,19 +201,20 @@ async function ArusKas({ dari, sampai }: { dari: string; sampai: string }) {
           <TombolEkspor
             namaFile={`arus-kas_${dari}_${sampai}`}
             judul={`Arus kas ${tanggal(dari)} – ${tanggal(sampai)}`}
-            kolom={[perBulan ? 'Bulan' : 'Tanggal', 'Uang masuk', 'Beli bahan', 'Operasional', 'Saldo berjalan']}
-            baris={baris.map((r) => [label(r.k), r.masuk, r.bahan, r.ops, r.saldo])}
+            kolom={[perBulan ? 'Bulan' : 'Tanggal', 'Uang masuk', 'Beli bahan', 'Operasional', 'Modal usaha', 'Saldo berjalan']}
+            baris={baris.map((r) => [label(r.k), r.masuk, r.bahan, r.ops, r.modal, r.saldo])}
           />
         }
       >
         <div className="-mx-4 overflow-x-auto px-4 sm:-mx-5 sm:px-5">
-          <table className="angka w-full min-w-[34rem] text-sm">
+          <table className="angka w-full min-w-[40rem] text-sm">
             <thead className="text-left text-xs text-muted">
               <tr className="border-b border-line">
                 <th className="py-2 pr-3 font-semibold">{perBulan ? 'Bulan' : 'Tanggal'}</th>
                 <th className="px-3 py-2 text-right font-semibold">Masuk</th>
                 <th className="px-3 py-2 text-right font-semibold">Beli bahan</th>
                 <th className="px-3 py-2 text-right font-semibold">Operasional</th>
+                <th className="px-3 py-2 text-right font-semibold">Modal usaha</th>
                 <th className="py-2 pl-3 text-right font-semibold">Saldo berjalan</th>
               </tr>
             </thead>
@@ -221,6 +225,7 @@ async function ArusKas({ dari, sampai }: { dari: string; sampai: string }) {
                   <td className="px-3 text-right">{r.masuk ? <Uang nilai={r.masuk} nada="masuk" /> : '–'}</td>
                   <td className="px-3 text-right">{r.bahan ? <Uang nilai={r.bahan} nada="keluar" /> : '–'}</td>
                   <td className="px-3 text-right">{r.ops ? <Uang nilai={r.ops} nada="keluar" /> : '–'}</td>
+                  <td className="px-3 text-right">{r.modal ? <Uang nilai={r.modal} nada="keluar" /> : '–'}</td>
                   <td className="pl-3 text-right font-semibold">{rupiah(r.saldo)}</td>
                 </tr>
               ))}
