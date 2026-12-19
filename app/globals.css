@@ -212,3 +212,55 @@
     background: #fff;
   }
 }
+
+/* Kotak login kaca buram di atas video */
+.kaca-login {
+  background:
+    linear-gradient(150deg, rgb(255 255 255 / 0.24), rgb(255 255 255 / 0.07) 55%, rgb(255 255 255 / 0.12)),
+    rgb(16 20 34 / 0.32);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid rgb(255 255 255 / 0.42);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.55),
+    inset 0 0 24px rgb(255 255 255 / 0.06),
+    0 28px 64px -24px rgb(6 10 22 / 0.65);
+  color: #fff;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.18);
+}
+.kaca-login label {
+  color: #fff;
+}
+.kaca-login .field-input {
+  background: rgb(255 255 255 / 0.16);
+  border-color: rgb(255 255 255 / 0.38);
+  color: #fff;
+  text-shadow: none;
+}
+.kaca-login .field-input::placeholder {
+  color: rgb(255 255 255 / 0.6);
+}
+.kaca-login .field-input:hover {
+  border-color: rgb(255 255 255 / 0.6);
+}
+.kaca-login .field-input:focus {
+  border-color: #fff;
+  background: rgb(255 255 255 / 0.22);
+  box-shadow: 0 0 0 3px rgb(255 255 255 / 0.22);
+}
+/* isian otomatis browser tetap ikut gaya kaca */
+.kaca-login .field-input:-webkit-autofill,
+.kaca-login .field-input:-webkit-autofill:hover,
+.kaca-login .field-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #fff;
+  caret-color: #fff;
+  box-shadow: 0 0 0 1000px rgb(40 46 64 / 0.92) inset;
+  transition: background-color 9999s ease-out;
+}
+.kaca-login p[role='alert'],
+.kaca-login p[role='status'] {
+  text-shadow: none;
+}
+.logo-kaca {
+  filter: drop-shadow(0 0 10px rgb(255 255 255 / 0.55)) drop-shadow(0 1px 1px rgb(255 255 255 / 0.4));
+}
