@@ -148,7 +148,10 @@ export async function tambahReject(orderId: string, _: Hasil, fd: FormData): Pro
     qty,
     tgl: String(fd.get('tgl') ?? '') || undefined,
     nama_barang: String(fd.get('nama_barang') ?? '').trim() || null,
-    ukuran: String(fd.get('ukuran') ?? '').trim().toUpperCase() || null,
+    ukuran:
+      String(fd.get('ukuran') ?? '')
+        .trim()
+        .toUpperCase() || null,
     catatan: String(fd.get('catatan') ?? '').trim() || null,
   })
   if (error) return { ok: false, pesan: pesanGalat(error) }
@@ -169,11 +172,20 @@ export async function isiHppStandar(orderId: string): Promise<Hasil> {
   const { supabase, pemilik } = await sesi()
   if (!pemilik) return { ok: false, pesan: 'Hanya pemilik yang bisa mengubah HPP.' }
   const { data: p } = await supabase.from('pengaturan').select('hpp_pendek, hpp_panjang, hpp_tanpa').eq('id', 1).maybeSingle()
-  const standar: Record<string, number> = { pendek: Number(p?.hpp_pendek ?? 0), panjang: Number(p?.hpp_panjang ?? 0), tanpa: Number(p?.hpp_tanpa ?? 0) }
+  const standar: Record<string, number> = {
+    pendek: Number(p?.hpp_pendek ?? 0),
+    panjang: Number(p?.hpp_panjang ?? 0),
+    tanpa: Number(p?.hpp_tanpa ?? 0),
+  }
   if (!Object.values(standar).some(Boolean)) return { ok: false, pesan: 'HPP standar belum diisi. Isi dulu di Pengaturan.' }
   for (const [lengan, nilai] of Object.entries(standar)) {
     if (!nilai) continue
-    const { error } = await supabase.from('order_items').update({ hpp_per_pcs: nilai }).eq('order_id', orderId).eq('lengan', lengan).is('hpp_per_pcs', null)
+    const { error } = await supabase
+      .from('order_items')
+      .update({ hpp_per_pcs: nilai })
+      .eq('order_id', orderId)
+      .eq('lengan', lengan)
+      .is('hpp_per_pcs', null)
     if (error) return { ok: false, pesan: pesanGalat(error) }
   }
   revalidatePath(`/order/${orderId}`)
@@ -196,9 +208,44 @@ export async function ubahTanggalPemakaian(orderId: string, id: string, tgl: str
 export async function pilihPenandatangan(orderId: string, penandaId: string | null): Promise<Hasil> {
   const { supabase, pemilik } = await sesi()
   if (!pemilik) return { ok: false, pesan: 'Hanya pemilik yang bisa mengganti penanda tangan.' }
-  const { error } = await supabase.from('orders').update({ penandatangan_id: penandaId || null }).eq('id', orderId)
+  const { error } = await supabase
+    .from('orders')
+    .update({ penandatangan_id: penandaId || null })
+    .eq('id', orderId)
   if (error) return { ok: false, pesan: pesanGalat(error) }
   revalidatePath(`/order/${orderId}`, 'layout')
   revalidatePath('/i', 'layout')
+  return { ok: true }
+}
+
+/** Simpan catatan file faktur bertanda tangan yang sudah diunggah ke storage. */
+export async function simpanDokumen(
+  orderId: string,
+  isi: { path: string; nama_file: string; tipe: string; tgl_diterima: string; catatan?: string },
+): Promise<Hasil> {
+  const { supabase, pemilik } = await sesi()
+  if (!pemilik) return { ok: false, pesan: 'Hanya pemilik yang bisa menyimpan faktur.' }
+  if (!isi.path.startsWith(`faktur-ttd/${orderId}/`)) return { ok: false, pesan: 'File tidak valid.' }
+  const { error } = await supabase.from('dokumen_order').insert({
+    order_id: orderId,
+    jenis: 'faktur_ttd',
+    path: isi.path,
+    nama_file: isi.nama_file.slice(0, 200),
+    tipe: isi.tipe,
+    tgl_diterima: /^\d{4}-\d{2}-\d{2}$/.test(isi.tgl_diterima) ? isi.tgl_diterima : undefined,
+    catatan: isi.catatan?.trim() || null,
+  })
+  if (error) return { ok: false, pesan: pesanGalat(error) }
+  revalidatePath(`/order/${orderId}`, 'layout')
+  return { ok: true }
+}
+
+export async function hapusDokumen(orderId: string, id: string): Promise<Hasil> {
+  const { supabase, pemilik } = await sesi()
+  if (!pemilik) return { ok: false, pesan: 'Hanya pemilik yang bisa menghapus faktur.' }
+  const { data, error } = await supabase.from('dokumen_order').delete().eq('id', id).select('path')
+  if (error) return { ok: false, pesan: pesanGalat(error) }
+  if (data?.[0]?.path) await supabase.storage.from('nota').remove([data[0].path])
+  revalidatePath(`/order/${orderId}`, 'layout')
   return { ok: true }
 }

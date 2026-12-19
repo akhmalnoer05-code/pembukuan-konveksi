@@ -126,7 +126,7 @@ export function PesanHasil({ hasil }: { hasil: Hasil }) {
 }
 
 /** Perkecil foto di browser sebelum diunggah (hemat kuota). */
-async function kompres(file: File, maks = 1600, kualitas = 0.75): Promise<Blob> {
+export async function kompres(file: File, maks = 1600, kualitas = 0.75): Promise<Blob> {
   if (!file.type.startsWith('image/')) return file
   const bmp = await createImageBitmap(file).catch(() => null)
   if (!bmp) return file
@@ -148,9 +148,12 @@ export function FotoNota({ name, folder, label = 'Foto nota' }: { name: string; 
   const [status, setStatus] = useState<'kosong' | 'unggah' | 'siap' | 'galat'>('kosong')
   const inputRef = useRef<HTMLInputElement>(null)
 
-  useEffect(() => () => {
-    if (preview) URL.revokeObjectURL(preview)
-  }, [preview])
+  useEffect(
+    () => () => {
+      if (preview) URL.revokeObjectURL(preview)
+    },
+    [preview],
+  )
 
   async function pilih(f: File | undefined) {
     if (!f) return
@@ -258,7 +261,14 @@ export function TombolHapus({
       >
         {jalan && <Loader2 size={14} className="animate-spin" aria-hidden />} Ya, hapus
       </button>
-      <button type="button" className={kelasTombol('polos', 'min-h-11 px-3 text-sm')} onClick={() => { setTanya(false); setGalat(null) }}>
+      <button
+        type="button"
+        className={kelasTombol('polos', 'min-h-11 px-3 text-sm')}
+        onClick={() => {
+          setTanya(false)
+          setGalat(null)
+        }}
+      >
         Batal
       </button>
     </span>

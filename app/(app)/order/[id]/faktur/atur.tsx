@@ -11,6 +11,7 @@ import type { DataInvoice } from '@/components/invoice'
 import { rupiah } from '@/lib/format'
 
 export function AturSurat({
+  arsip,
   penanda,
   orderId,
   d,
@@ -18,6 +19,7 @@ export function AturSurat({
   ttdUrl,
   hariIni,
 }: {
+  arsip?: React.ReactNode
   penanda: { daftar: { id: string; nama: string; jabatan: string | null }[]; namaBawaan: string | null }
   orderId: string
   d: DataInvoice
@@ -43,6 +45,7 @@ export function AturSurat({
           }
           sub="Faktur yang ditandatangani kamu dan customer di atas meterai, berisi kesepakatan sisa pembayaran dan batas waktunya. Isinya ikut data order dan pembayaran terbaru."
         />
+        {arsip}
         <section className="panel mb-5 grid gap-4 p-4 sm:grid-cols-3 sm:p-5">
           <Field label="Batas pelunasan" htmlFor="jt" hint="Kosongkan kalau mau diisi tangan bersama customer.">
             <Input id="jt" type="date" value={o.jatuhTempo} onChange={(e) => set('jatuhTempo', e.target.value)} />
